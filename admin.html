@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner CRM — Saurabh Automates</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --border: #1e293b;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: var(--green); }
+    .badge-owner {
+      background: rgba(34, 197, 94, 0.15); color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
+
+    /* Login Card */
+    .login-box {
+      max-width: 400px; margin: 60px auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .login-box h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .login-box p { color: var(--muted); font-size: 0.88rem; margin-bottom: 20px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #090f1e; color: var(--text);
+      font-size: 0.95rem; outline: none;
+    }
+    input:focus { border-color: var(--green); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 16px; border-radius: 10px; border: none; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer; text-decoration: none; transition: 0.15s;
+    }
+    .btn-primary { width: 100%; background: var(--green); color: #052e16; margin-top: 18px; }
+    .btn-primary:hover { background: #4ade80; }
+    .btn-outline {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; font-size: 0.82rem;
+    }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+    .err { color: #f87171; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
+
+    /* KPI Row */
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; color: var(--green); margin-top: 4px; }
+
+    /* Controls */
+    .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .controls input { flex: 1; min-width: 200px; }
+
+    /* Lead Cards */
+    .lead-list { display: flex; flex-direction: column; gap: 14px; }
+    .lead-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; transition: border-color 0.2s;
+    }
+    .lead-card:hover { border-color: rgba(34, 197, 94, 0.5); }
+    .lead-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .lead-name { font-size: 1.15rem; font-weight: 800; }
+    .lead-time { font-size: 0.78rem; color: var(--muted); }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .tag {
+      font-size: 0.76rem; padding: 5px 10px; border-radius: 8px;
+      background: #1e293b; color: #cbd5e1; font-weight: 600;
+    }
+    .tag.budget { background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .lead-msg {
+      background: #090f1e; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.9rem; color: #e2e8f0; margin-bottom: 14px; line-height: 1.5;
+    }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-wa { background: var(--green); color: #052e16; padding: 9px 14px; font-size: 0.85rem; }
+    .btn-call { background: #1e293b; color: var(--text); padding: 9px 14px; font-size: 0.85rem; }
+    .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">⚡ Saurabh<span>Automates</span> <span class="badge-owner">OWNER CRM</span></div>
+    <div id="topActions" class="hidden" style="display:flex; gap:8px; align-items:center;">
+      <a href="/" class="btn btn-outline">🌐 Site</a>
+      <button onclick="logout()" class="btn btn-outline">Logout</button>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="container">
+    <div class="login-box">
+      <h2>🔐 Owner Login</h2>
+      <p>Sign in with your Supabase Owner account to view website client inquiries.</p>
+      <label>Owner Email</label>
+      <input type="email" id="email" value="saurabh10306@gmail.com" placeholder="saurabh10306@gmail.com" />
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter your password" onkeydown="if(event.key==='Enter') login()" />
+      <button class="btn btn-primary" id="loginBtn" onclick="login()">Unlock Inquiries →</button>
+      <div id="loginErr" class="err"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashView" class="container hidden">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Total Website Leads</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Today's Leads</div>
+        <div class="kpi-val" id="kpiToday">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Sync Speed</div>
+        <div class="kpi-val" id="kpiSpeed">--</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchBox" placeholder="🔍 Search name, phone, business, budget..." oninput="renderLeads()" />
+      <button class="btn btn-outline" onclick="loadLeads()">🔄 Refresh</button>
+    </div>
+
+    <div id="leadList" class="lead-list"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vhcbryavlfkdatywwltk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_aoWqtArIolTQdfNgR-KfLw_Pxq01Hx_";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allLeads = [];
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function cleanPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 10) return "91" + digits;
+      return digits;
+    }
+
+    function formatIST(ts) {
+      if (!ts) return "";
+      try {
+        return new Date(ts).toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit", hour12: true
+        });
+      } catch { return ts; }
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) showDashboard();
+      else showLogin();
+    }
+
+    function showLogin() {
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("dashView").classList.add("hidden");
+      document.getElementById("topActions").classList.add("hidden");
+    }
+
+    function showDashboard() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
+      document.getElementById("topActions").classList.remove("hidden");
+      loadLeads();
+    }
+
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const errEl = document.getElementById("loginErr");
+      const btn = document.getElementById("loginBtn");
+      errEl.textContent = "";
+      btn.textContent = "Checking...";
+      btn.disabled = true;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn.textContent = "Unlock Inquiries →";
+      btn.disabled = false;
+
+      if (error) {
+        errEl.textContent = "❌ " + error.message;
+      } else {
+        showDashboard();
+      }
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      allLeads = [];
+      showLogin();
+    }
+
+    async function loadLeads() {
+      const listEl = document.getElementById("leadList");
+      listEl.innerHTML = `<div class="empty">Loading inquiries from Supabase...</div>`;
+      const t0 = performance.now();
+
+      const { data, error } = await sb
+        .from("agency_inquiries")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      const ms = Math.round(performance.now() - t0);
+      document.getElementById("kpiSpeed").textContent = ms + " ms";
+
+      if (error) {
+        listEl.innerHTML = `<div class="empty">❌ Error: ${esc(error.message)}<br><small>Make sure you logged in as Owner (saurabh10306@gmail.com).</small></div>`;
+        return;
+      }
+
+      allLeads = data || [];
+      document.getElementById("kpiTotal").textContent = allLeads.length;
+
+      const todayIST = new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
+      const todayCount = allLeads.filter(r => {
+        if (!r.created_at) return false;
+        return new Date(r.created_at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) === todayIST;
+      }).length;
+      document.getElementById("kpiToday").textContent = todayCount;
+
+      renderLeads();
+    }
+
+    function renderLeads() {
+      const q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const listEl = document.getElementById("leadList");
+
+      const filtered = allLeads.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">No matching inquiries found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const name = r.client_name || r.full_name || r.name || "Unknown Client";
+        const phone = r.whatsapp_number || r.phone || r.mobile || "";
+        const biz = r.business_type || r.business || "Business";
+        const need = r.automation_need || r.service_needed || r.service || "AI Automation";
+        const budget = r.estimated_budget || r.budget || "";
+        const msg = r.requirement || r.message || r.notes || "No extra notes provided.";
+        const waNum = cleanPhone(phone);
+        const waText = encodeURIComponent(`Hi ${name}! Thanks for requesting a Free Demo on Saurabh Automates for "${need}". When is a good time for a quick 15-min call?`);
+
+        return `
+          <div class="lead-card">
+            <div class="lead-head">
+              <div>
+                <div class="lead-name">👤 ${esc(name)}</div>
+                <div class="lead-time">📞 ${esc(phone || "No phone")} • 🕒 ${esc(formatIST(r.created_at))}</div>
+              </div>
+            </div>
+            <div class="tags">
+              <span class="tag">🏭 ${esc(biz)}</span>
+              <span class="tag">🤖 ${esc(need)}</span>
+              ${budget ? `<span class="tag budget">💰 ${esc(budget)}</span>` : ""}
+            </div>
+            <div class="lead-msg">${esc(msg)}</div>
+            <div class="actions">
+              ${waNum ? `<a class="btn btn-wa" target="_blank" href="https://wa.me/${waNum}?text=${waText}">💬 WhatsApp Reply</a>` : ""}
+              ${phone ? `<a class="btn btn-call" href="tel:${esc(phone)}">📞 Call Now</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
