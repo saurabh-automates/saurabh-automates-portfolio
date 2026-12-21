@@ -15,11 +15,11 @@
 
     .hud {
       background: rgba(11, 19, 38, 0.95); border-bottom: 1px solid var(--border);
-      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .orb {
-      width: 32px; height: 32px; border-radius: 50%;
+      width: 30px; height: 30px; border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #67e8f9, #0284c7 60%, #0f172a);
       box-shadow: 0 0 16px rgba(34, 211, 238, 0.6); transition: transform 0.2s;
     }
@@ -29,20 +29,20 @@
       box-shadow: 0 0 24px rgba(34, 197, 94, 0.9);
     }
     @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.16); } }
-    .title { font-weight: 800; font-size: 0.95rem; }
+    .title { font-weight: 800; font-size: 0.92rem; }
     .title span { color: var(--cyan); }
-    .sub { font-size: 0.7rem; color: var(--green); }
-    .hud-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .sub { font-size: 0.68rem; color: var(--green); }
+    .hud-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
     .icon-btn {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 9px; border-radius: 9px; font-size: 0.76rem; cursor: pointer; font-weight: 700;
+      padding: 6px 8px; border-radius: 9px; font-size: 0.72rem; cursor: pointer; font-weight: 700;
     }
     .icon-btn.on { border-color: var(--cyan); color: var(--cyan); }
     .icon-btn.hf-on { border-color: var(--green); color: #86efac; background: rgba(34,197,94,0.16); }
 
     .tabs { display: flex; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .tab {
-      flex: 1; padding: 9px 6px; text-align: center; font-size: 0.8rem; font-weight: 700;
+      flex: 1; padding: 9px 6px; text-align: center; font-size: 0.78rem; font-weight: 700;
       color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
     }
     .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(34, 211, 238, 0.06); }
@@ -69,13 +69,13 @@
     .hidden { display: none !important; }
 
     .chips {
-      display: flex; gap: 7px; padding: 9px 12px; overflow-x: auto; flex-shrink: 0;
+      display: flex; gap: 7px; padding: 8px 12px; overflow-x: auto; flex-shrink: 0;
       border-bottom: 1px solid rgba(30,46,82,0.5);
     }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
       white-space: nowrap; background: var(--card); border: 1px solid var(--border);
-      color: #cbd5e1; padding: 6px 11px; border-radius: 999px; font-size: 0.76rem; cursor: pointer;
+      color: #cbd5e1; padding: 6px 11px; border-radius: 999px; font-size: 0.75rem; cursor: pointer;
     }
     .chip:hover { border-color: var(--cyan); color: var(--cyan); }
 
@@ -143,7 +143,8 @@
       </div>
     </div>
     <div id="hudBtns" class="hud-btns hidden">
-      <button id="hfToggle" class="icon-btn" onclick="toggleHandsFree()">🎙️ Hands-Free</button>
+      <button id="bgToggle" class="icon-btn hidden" onclick="toggleBgMode()">⚡ BG</button>
+      <button id="hfToggle" class="icon-btn" onclick="toggleHandsFree()">🎙️ Auto</button>
       <button id="speakToggle" class="icon-btn on" onclick="toggleSpeak()">🔊</button>
       <button class="icon-btn" onclick="openSettings()">⚙️</button>
       <button class="icon-btn" onclick="logout()">⎋</button>
@@ -153,7 +154,7 @@
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <h2>⚡ Unlock Saurabh JARVIS</h2>
-      <p style="color:var(--muted);font-size:0.84rem;margin:6px 0 16px;">Personal AI + Phone Control + Memory + Google Sheets</p>
+      <p style="color:var(--muted);font-size:0.84rem;margin:6px 0 16px;">Native Android AI + Torch + Apps + Memory + Google Sheets</p>
       <label>Owner Email</label>
       <input type="email" id="email" value="saurabh10306@gmail.com" />
       <label>Supabase Password</label>
@@ -172,11 +173,11 @@
 
     <div id="viewChat" class="view">
       <div class="chips">
-        <div class="chip" onclick="quickAsk('Torch toggle karo')">🔦 Torch</div>
-        <div class="chip" onclick="quickAsk('WhatsApp khol do')">💬 Open WhatsApp</div>
-        <div class="chip" onclick="quickAsk('Bhajan music app khol do')">🎵 Bhajan App</div>
-        <div class="chip" onclick="quickAsk('Meri website par kitni leads aayi hain?')">🌐 Website Leads</div>
-        <div class="chip" onclick="quickAsk('Mere pending reminders batao')">⏰ Reminders</div>
+        <div class="chip" onclick="quickAsk('Torch on karo')">🔦 Torch ON</div>
+        <div class="chip" onclick="quickAsk('Torch off karo')">🔦 Torch OFF</div>
+        <div class="chip" onclick="quickAsk('WhatsApp khol do')">💬 WhatsApp</div>
+        <div class="chip" onclick="quickAsk('Music bhajan app khol do')">🎵 Bhajan App</div>
+        <div class="chip" onclick="quickAsk('Meri website par kitni leads aayi hain?')">🌐 Leads</div>
       </div>
 
       <div id="chatBox" class="chat"></div>
@@ -191,7 +192,7 @@
         <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="onPhotoSelect(event)" />
         <button class="circle-btn" onclick="document.getElementById('photoInput').click()">📸</button>
         <button id="micBtn" class="circle-btn mic" onclick="toggleMic()">🎙️</button>
-        <input type="text" id="msgInput" placeholder="Bolo 'Jarvis torch jalao'..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <input type="text" id="msgInput" placeholder="Bolo 'Torch jalao' ya 'WhatsApp kholo'..." onkeydown="if(event.key==='Enter') sendMessage()" />
         <button class="circle-btn send" onclick="sendMessage()">➤</button>
       </div>
     </div>
@@ -208,8 +209,6 @@
       <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
       <label>Google Sheets / Gmail Bridge URL</label>
       <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-      <label>MacroDroid Phone Control Base URL</label>
-      <input type="text" id="macroUrlInput" placeholder="https://trigger.macrodroid.com/9a45f9ea-..." />
       <div style="display:flex; gap:10px; margin-top:16px;">
         <button class="btn-main" style="margin:0;" onclick="saveSettings()">Save Settings</button>
         <button class="icon-btn" onclick="closeSettings()">Close</button>
@@ -222,9 +221,11 @@
     const SUPABASE_KEY = "sb_publishable_aoWqtArIolTQdfNgR-KfLw_Pxq01Hx_";
     const PERSONAL_WA = "918005613533";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const hasNative = () => !!(window.AndroidJarvis && window.AndroidJarvis.isNative && window.AndroidJarvis.isNative());
 
     let autoSpeak = true;
     let handsFree = false;
+    let bgOn = false;
     let isBusy = false;
     let brain = { memories: [], reminders: [], inquiries: [], leads: [] };
     let chatHistory = [];
@@ -266,29 +267,43 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       document.getElementById("hudBtns").classList.remove("hidden");
-      document.getElementById("statusText").textContent = "🟢 Brain Online • Phone Control Ready";
+      if (hasNative()) {
+        document.getElementById("bgToggle").classList.remove("hidden");
+        document.getElementById("statusText").textContent = "🟢 Native Android Mode";
+      } else {
+        document.getElementById("statusText").textContent = "🟢 Web Brain Online";
+      }
       await syncBrain();
       if (!localStorage.getItem("jarvis_gemini_key")) openSettings();
       if (!chatHistory.length) {
-        addBubble("ai", "Namaste Boss! ⚡ Main aapka Personal JARVIS hoon.\n\nAb mujhe bolkar WhatsApp, Torch, Bhajan App, Google Sheets, CRM, Memory aur Reminders — sab kuch chala sakte ho!");
+        addBubble("ai", hasNative()
+          ? "Namaste Boss! ⚡ Native Android JARVIS Online!\n\nAb mujhe sidha bolo: Torch jalao, WhatsApp kholo, Bhajan/YouTube kholo, Alarm lagao, Google Sheet banao, ya kuch bhi yaad rakhwao!"
+          : "Namaste Boss! ⚡ JARVIS Brain Online!");
       }
     }
 
     function openSettings() {
       document.getElementById("geminiKeyInput").value = localStorage.getItem("jarvis_gemini_key") || "";
       document.getElementById("gasUrlInput").value = localStorage.getItem("jarvis_gas_url") || "";
-      document.getElementById("macroUrlInput").value = localStorage.getItem("jarvis_macro_url") || "";
       document.getElementById("settingsModal").classList.remove("hidden");
     }
     function closeSettings() { document.getElementById("settingsModal").classList.add("hidden"); }
     function saveSettings() {
       const k = document.getElementById("geminiKeyInput").value.trim();
       const g = document.getElementById("gasUrlInput").value.trim();
-      const m = document.getElementById("macroUrlInput").value.trim().replace(/\/+$/, "");
       if (k) localStorage.setItem("jarvis_gemini_key", k);
       if (g) localStorage.setItem("jarvis_gas_url", g); else localStorage.removeItem("jarvis_gas_url");
-      if (m) localStorage.setItem("jarvis_macro_url", m); else localStorage.removeItem("jarvis_macro_url");
       closeSettings();
+    }
+
+    function toggleBgMode() {
+      if (!hasNative()) return;
+      bgOn = !bgOn;
+      const res = window.AndroidJarvis.setBackground(bgOn);
+      const btn = document.getElementById("bgToggle");
+      btn.classList.toggle("hf-on", bgOn);
+      btn.textContent = bgOn ? "🟢 BG ON" : "⚡ BG";
+      window.AndroidJarvis.toast(res);
     }
 
     function switchTab(t) {
@@ -375,7 +390,7 @@
       handsFree = !handsFree;
       const btn = document.getElementById("hfToggle");
       btn.classList.toggle("hf-on", handsFree);
-      btn.textContent = handsFree ? "🟢 Hands-Free ON" : "🎙️ Hands-Free";
+      btn.textContent = handsFree ? "🟢 Auto" : "🎙️ Auto";
       if (handsFree) startListening();
       else if (recognition) recognition.stop();
     }
@@ -406,7 +421,6 @@
       isListening = true;
       document.getElementById("micBtn").classList.add("listening");
       document.getElementById("jarvisOrb").classList.add("active");
-      document.getElementById("statusText").textContent = handsFree ? "🎙️ Hands-Free Listening..." : "🎙️ Sun raha hoon, Boss...";
       recognition.onresult = (ev) => {
         const heard = ev.results[0][0].transcript.trim();
         if (!heard) return;
@@ -418,7 +432,6 @@
         isListening = false;
         document.getElementById("micBtn").classList.remove("listening");
         document.getElementById("jarvisOrb").classList.remove("active");
-        document.getElementById("statusText").textContent = "🟢 Brain Online • Phone Control Ready";
         if (handsFree && !isBusy && !speechSynthesis.speaking) setTimeout(startListening, 700);
       };
       try { recognition.start(); } catch {}
@@ -428,11 +441,7 @@
       if (isListening && recognition) recognition.stop();
       else startListening();
     }
-
-    function quickAsk(text) {
-      document.getElementById("msgInput").value = text;
-      sendMessage();
-    }
+    function quickAsk(text) { document.getElementById("msgInput").value = text; sendMessage(); }
 
     function addBubble(role, text, imgUrl = null, actionHtml = "") {
       const box = document.getElementById("chatBox");
@@ -486,14 +495,42 @@
 
       for (const a of actions) {
         try {
-          if (a.type === "phone_control" && a.macro) {
-            const base = localStorage.getItem("jarvis_macro_url");
-            if (!base) {
-              html += `<div class="action-badge"><span>📱 MacroDroid Base URL missing — ⚙️ Settings mein paste karo</span></div>`;
+          if (a.type === "torch") {
+            if (hasNative()) {
+              const out = window.AndroidJarvis.toggleTorch(a.mode || "toggle");
+              html += `<div class="action-badge"><span>🔦 ${esc(out)}</span></div>`;
             } else {
-              if (statusCb) statusCb(`📱 Triggering phone: ${a.macro}...`);
-              await fetch(`${base}/${encodeURIComponent(a.macro)}`, { mode: "no-cors" });
-              html += `<div class="action-badge"><span>📱 Phone Triggered: ${esc(a.macro)}</span></div>`;
+              html += `<div class="action-badge"><span>🔦 Install Saurabh-JARVIS.apk for native Torch</span></div>`;
+            }
+          } else if (a.type === "open_app" && a.app) {
+            if (hasNative()) {
+              const out = window.AndroidJarvis.openApp(a.app);
+              html += `<div class="action-badge"><span>📱 ${esc(out)}</span></div>`;
+            } else {
+              html += `<div class="action-badge"><span>📱 Install Saurabh-JARVIS.apk to open ${esc(a.app)}</span></div>`;
+            }
+          } else if (a.type === "set_alarm") {
+            if (hasNative()) {
+              const out = window.AndroidJarvis.setAlarm(Number(a.hour) || 7, Number(a.minute) || 0, a.label || "JARVIS Alarm");
+              html += `<div class="action-badge"><span>⏰ ${esc(out)}</span></div>`;
+            } else {
+              html += `<div class="action-badge"><span>⏰ Native Alarm works in Saurabh-JARVIS.apk</span></div>`;
+            }
+          } else if (a.type === "background_mode") {
+            if (hasNative()) {
+              bgOn = !!a.on;
+              const out = window.AndroidJarvis.setBackground(bgOn);
+              const btn = document.getElementById("bgToggle");
+              btn.classList.toggle("hf-on", bgOn);
+              btn.textContent = bgOn ? "🟢 BG ON" : "⚡ BG";
+              html += `<div class="action-badge"><span>⚡ ${esc(out)}</span></div>`;
+            }
+          } else if (a.type === "call_number" && a.phone) {
+            if (hasNative()) {
+              const out = window.AndroidJarvis.makeCall(a.phone);
+              html += `<div class="action-badge"><span>📞 ${esc(out)}</span></div>`;
+            } else {
+              html += `<div class="action-badge"><span>📞 Call ${esc(a.name || a.phone)}</span><a class="action-btn" href="tel:${esc(a.phone)}">Dial Now →</a></div>`;
             }
           } else if (a.type === "save_memory" && a.fact) {
             const { error } = await sb.from("jarvis_memory").insert({ category: a.category || "Personal", fact: a.fact });
@@ -521,8 +558,6 @@
             const num = cleanPhone(a.phone) || PERSONAL_WA;
             const url = `https://wa.me/${num}?text=${encodeURIComponent(a.text || "")}`;
             html += `<div class="action-badge"><span>💬 WhatsApp Ready (+${esc(num)})</span><a class="action-btn" target="_blank" href="${url}">Open WhatsApp →</a></div>`;
-          } else if (a.type === "call_number" && a.phone) {
-            html += `<div class="action-badge"><span>📞 Call ${esc(a.name || a.phone)}</span><a class="action-btn" href="tel:${esc(a.phone)}">Dial Now →</a></div>`;
           } else if (a.type === "google_sheet_action") {
             const gasUrl = localStorage.getItem("jarvis_gas_url");
             if (!gasUrl) { html += `<div class="action-badge"><span>📊 Google Bridge URL missing in ⚙️ Settings</span></div>`; }
@@ -557,7 +592,7 @@
       const thinkingBubble = addBubble("ai", "⚡ Connecting to JARVIS Brain...");
       document.getElementById("jarvisOrb").classList.add("active");
 
-      const systemPrompt = `You are SAURABH JARVIS, personal & business AI assistant of Saurabh Choudhary.
+      const systemPrompt = `You are SAURABH JARVIS, native Android personal & business AI assistant of Saurabh Choudhary.
 Reply in crisp, warm Hinglish. Address him as "Boss".
 Current IST Time: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.
 
@@ -573,13 +608,16 @@ Reply ONLY in valid JSON:
   "reply": "Your crisp Hinglish reply",
   "actions": [
     // Include ONLY requested actions (or [] if just answering):
-    // {"type":"phone_control","macro":"Whatsapp"}  -> Use EXACT macro names: "Whatsapp" (open WhatsApp), "torch" (toggle flashlight/torch), "music" (open bhajan/music app)
+    // {"type":"torch","mode":"on|off|toggle"}
+    // {"type":"open_app","app":"WhatsApp|YouTube|Music|Bhajan|Camera|Maps|Chrome|..."}
+    // {"type":"set_alarm","hour":7,"minute":30,"label":"..."}
+    // {"type":"background_mode","on":true}
+    // {"type":"call_number","phone":"...","name":"..."}
     // {"type":"save_memory","category":"Personal|Business|Finance|Contact","fact":"..."}
     // {"type":"add_reminder","title":"...","due_text":"..."}
     // {"type":"complete_reminder","id":123}
     // {"type":"add_crm_lead","customer_name":"...","phone":"...","village_city":"...","machine_interested":"...","estimated_amount":0,"notes":"..."}
     // {"type":"whatsapp_message","phone":"918005613533 or client number","text":"..."}
-    // {"type":"call_number","phone":"...","name":"..."}
     // {"type":"google_sheet_action","action_type":"create_sheet|append_row|draft_email","sheet_name":"...","headers":["..."],"row_data":["..."],"email_to":"...","email_subject":"...","email_body":"..."}
   ]
 }
