@@ -19,7 +19,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
-    /* Top HUD */
     .hud {
       background: rgba(11, 19, 38, 0.95); border-bottom: 1px solid var(--border);
       padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -48,17 +47,13 @@
     }
     .icon-btn.on { border-color: var(--cyan); color: var(--cyan); }
 
-    /* Nav Tabs */
-    .tabs {
-      display: flex; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0;
-    }
+    .tabs { display: flex; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .tab {
       flex: 1; padding: 10px 6px; text-align: center; font-size: 0.82rem; font-weight: 700;
       color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
     }
     .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(34, 211, 238, 0.06); }
 
-    /* Login */
     .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
     .login-card {
       width: 100%; max-width: 390px; background: var(--panel); border: 1px solid var(--border);
@@ -79,11 +74,9 @@
     }
     .err { color: #f87171; font-size: 0.82rem; margin-top: 10px; }
 
-    /* Main Views */
     .view { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .hidden { display: none !important; }
 
-    /* Quick Chips */
     .chips {
       display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; flex-shrink: 0;
       border-bottom: 1px solid rgba(30,46,82,0.5);
@@ -95,7 +88,6 @@
     }
     .chip:hover { border-color: var(--cyan); color: var(--cyan); }
 
-    /* Chat Area */
     .chat { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .msg { max-width: 88%; padding: 12px 14px; border-radius: 14px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
     .msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; border-bottom-right-radius: 4px; }
@@ -111,7 +103,6 @@
       padding: 5px 10px; border-radius: 7px; font-size: 0.78rem;
     }
 
-    /* Composer */
     .img-preview {
       padding: 8px 14px; background: var(--panel); border-top: 1px solid var(--border);
       display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--cyan);
@@ -130,7 +121,6 @@
     .circle-btn.mic.listening { background: #ef4444; border-color: #f87171; animation: pulse 0.9s infinite; }
     .circle-btn.send { background: linear-gradient(135deg, #22d3ee, #22c55e); color: #04131c; border: none; font-weight: 900; }
 
-    /* List Views (Memory & Reminders) */
     .list-wrap { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .item-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
@@ -141,7 +131,6 @@
     .item-meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .mini-btn { background: #1e293b; color: #e2e8f0; border: none; padding: 6px 9px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
 
-    /* Modal */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 99;
       display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -154,7 +143,6 @@
 </head>
 <body>
 
-  <!-- TOP HUD -->
   <div class="hud">
     <div class="brand">
       <div id="jarvisOrb" class="orb"></div>
@@ -170,11 +158,10 @@
     </div>
   </div>
 
-  <!-- LOGIN VIEW -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <h2>⚡ Unlock Saurabh JARVIS</h2>
-      <p>Owner-only AI Assistant with Permanent Memory, Vision, Reminders &amp; Live CRM.</p>
+      <p>Owner-only AI Assistant with Permanent Memory, Vision, Reminders &amp; Google Sheets.</p>
       <label>Owner Email</label>
       <input type="email" id="email" value="saurabh10306@gmail.com" />
       <label>Supabase Password</label>
@@ -184,7 +171,6 @@
     </div>
   </div>
 
-  <!-- APP SHELL -->
   <div id="appShell" class="view hidden">
     <div class="tabs">
       <div class="tab active" id="tabChat" onclick="switchTab('chat')">💬 JARVIS</div>
@@ -192,7 +178,6 @@
       <div class="tab" id="tabRem" onclick="switchTab('rem')">⏰ Reminders (<span id="remCount">0</span>)</div>
     </div>
 
-    <!-- CHAT TAB -->
     <div id="viewChat" class="view">
       <div class="chips">
         <div class="chip" onclick="quickAsk('Meri website par kitni leads aayi hain? Sab batao')">🌐 Website Leads</div>
@@ -219,21 +204,17 @@
       </div>
     </div>
 
-    <!-- MEMORY TAB -->
     <div id="viewMem" class="list-wrap hidden"></div>
-
-    <!-- REMINDERS TAB -->
     <div id="viewRem" class="list-wrap hidden"></div>
   </div>
 
-  <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="modal-bg hidden">
     <div class="modal">
       <h3 style="margin-bottom:6px;">⚙️ JARVIS Brain Settings</h3>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">Saved safely ONLY on your device (localStorage).</p>
       <label>Gemini API Key (Required)</label>
       <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
-      <label>Google Sheets / Gmail Bridge URL (Step 3 — Optional)</label>
+      <label>Google Sheets / Gmail Bridge URL</label>
       <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
       <div style="display:flex; gap:10px; margin-top:16px;">
         <button class="btn-main" style="margin:0;" onclick="saveSettings()">Save Settings</button>
@@ -251,7 +232,7 @@
     let autoSpeak = true;
     let brain = { memories: [], reminders: [], inquiries: [], leads: [] };
     let chatHistory = [];
-    let pendingImage = null; // { base64, mimeType, dataUrl }
+    let pendingImage = null;
     let recognition = null;
     let isListening = false;
 
@@ -262,8 +243,13 @@
       const d = String(raw || "").replace(/\D/g, "");
       return d.length === 10 ? "91" + d : d;
     }
+    async function fetchWithTimeout(url, opts = {}, ms = 18000) {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), ms);
+      try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
+      finally { clearTimeout(id); }
+    }
 
-    // AUTH
     async function init() {
       const { data: { session } } = await sb.auth.getSession();
       if (session) enterApp();
@@ -279,10 +265,7 @@
       if (error) err.textContent = "❌ " + error.message;
       else enterApp();
     }
-    async function logout() {
-      await sb.auth.signOut();
-      location.reload();
-    }
+    async function logout() { await sb.auth.signOut(); location.reload(); }
     async function enterApp() {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
@@ -295,7 +278,6 @@
       }
     }
 
-    // SETTINGS
     function openSettings() {
       document.getElementById("geminiKeyInput").value = localStorage.getItem("jarvis_gemini_key") || "";
       document.getElementById("gasUrlInput").value = localStorage.getItem("jarvis_gas_url") || "";
@@ -311,7 +293,6 @@
       closeSettings();
     }
 
-    // TABS
     function switchTab(t) {
       ["chat","mem","rem"].forEach(x => {
         document.getElementById("view" + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle("hidden", x !== t);
@@ -319,7 +300,6 @@
       });
     }
 
-    // SYNC SUPABASE BRAIN
     async function syncBrain() {
       const [mRes, rRes, iRes, lRes] = await Promise.all([
         sb.from("jarvis_memory").select("*").order("created_at", { ascending: false }).limit(50),
@@ -333,8 +313,7 @@
       brain.leads = lRes.data || [];
 
       document.getElementById("memCount").textContent = brain.memories.length;
-      const pendingRem = brain.reminders.filter(r => r.status !== "Done");
-      document.getElementById("remCount").textContent = pendingRem.length;
+      document.getElementById("remCount").textContent = brain.reminders.filter(r => r.status !== "Done").length;
       renderMemories();
       renderReminders();
     }
@@ -381,24 +360,16 @@
       }).join("");
     }
 
-    async function deleteMemory(id) {
-      await sb.from("jarvis_memory").delete().eq("id", id);
-      syncBrain();
-    }
-    async function markRemDone(id) {
-      await sb.from("jarvis_reminders").update({ status: "Done" }).eq("id", id);
-      syncBrain();
-    }
+    async function deleteMemory(id) { await sb.from("jarvis_memory").delete().eq("id", id); syncBrain(); }
+    async function markRemDone(id) { await sb.from("jarvis_reminders").update({ status: "Done" }).eq("id", id); syncBrain(); }
 
-    // PHOTO INPUT
     function onPhotoSelect(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const dataUrl = reader.result;
-        const base64 = dataUrl.split(",")[1];
-        pendingImage = { base64, mimeType: file.type || "image/jpeg", dataUrl };
+        pendingImage = { base64: dataUrl.split(",")[1], mimeType: file.type || "image/jpeg", dataUrl };
         document.getElementById("previewThumb").src = dataUrl;
         document.getElementById("imgPreview").classList.remove("hidden");
       };
@@ -410,7 +381,6 @@
       document.getElementById("imgPreview").classList.add("hidden");
     }
 
-    // VOICE INPUT & OUTPUT
     function toggleSpeak() {
       autoSpeak = !autoSpeak;
       const btn = document.getElementById("speakToggle");
@@ -418,10 +388,15 @@
       btn.classList.toggle("on", autoSpeak);
       if (!autoSpeak) speechSynthesis.cancel();
     }
+
+    // FIX: Speak 8-12 digit phone numbers digit-by-digit (never "8 billion")!
     function speakText(text) {
       if (!autoSpeak || !("speechSynthesis" in window)) return;
       speechSynthesis.cancel();
-      const clean = text.replace(/[*#_`~]/g, "").slice(0, 450);
+      const clean = text
+        .replace(/[*#_`~]/g, "")
+        .replace(/\b\d{8,12}\b/g, num => num.split("").join(" "))
+        .slice(0, 450);
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = "hi-IN";
       u.rate = 1.05;
@@ -429,6 +404,7 @@
       u.onend = () => document.getElementById("jarvisOrb").classList.remove("active");
       speechSynthesis.speak(u);
     }
+
     function toggleMic() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { alert("Voice input Chrome browser par best chalta hai."); return; }
@@ -441,8 +417,7 @@
       document.getElementById("jarvisOrb").classList.add("active");
       document.getElementById("statusText").textContent = "🎙️ Sun raha hoon, Boss...";
       recognition.onresult = (ev) => {
-        const transcript = ev.results[0][0].transcript;
-        document.getElementById("msgInput").value = transcript;
+        document.getElementById("msgInput").value = ev.results[0][0].transcript;
         sendMessage();
       };
       recognition.onerror = () => {};
@@ -472,54 +447,47 @@
       return div;
     }
 
-    // GEMINI CALL WITH AUTO-FALLBACK + 4x RETRY WITH BACKOFF
-    async function callGeminiWithFallback(apiKey, parts) {
+    async function callGeminiWithFallback(apiKey, parts, statusCb) {
       const models = [
         { name: "gemini-3.5-flash-lite", thinking: false },
         { name: "gemini-3.8-flash", thinking: true }
       ];
-      let lastErr = "Unknown error";
+      let lastErr = "Timeout or network error";
 
       for (const m of models) {
         for (let attempt = 0; attempt < 4; attempt++) {
           try {
+            if (statusCb) statusCb(`⚡ Brain thinking (${m.name})...`);
             const body = {
               contents: [{ role: "user", parts }],
-              generationConfig: {
-                temperature: 0.3,
-                responseMimeType: "application/json"
-              }
+              generationConfig: { temperature: 0.3, responseMimeType: "application/json" }
             };
             if (m.thinking) body.generationConfig.thinkingConfig = { thinkingLevel: "low" };
 
-            const res = await fetch(
+            const res = await fetchWithTimeout(
               `https://generativelanguage.googleapis.com/v1beta/models/${m.name}:generateContent?key=${encodeURIComponent(apiKey)}`,
-              { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+              { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+              20000
             );
 
             if (res.status === 429 || res.status === 503) {
-              const waitMs = 1500 * Math.pow(2, attempt);
-              await new Promise(r => setTimeout(r, waitMs));
+              await new Promise(r => setTimeout(r, 1500 * Math.pow(2, attempt)));
               continue;
             }
             const json = await res.json();
-            if (!res.ok) {
-              lastErr = json?.error?.message || ("HTTP " + res.status);
-              break; // try fallback model
-            }
+            if (!res.ok) { lastErr = json?.error?.message || ("HTTP " + res.status); break; }
             const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
             if (raw) return raw;
           } catch (e) {
-            lastErr = e.message;
-            await new Promise(r => setTimeout(r, 1500 * Math.pow(2, attempt)));
+            lastErr = e.name === "AbortError" ? "Request timed out" : e.message;
+            await new Promise(r => setTimeout(r, 1200 * Math.pow(2, attempt)));
           }
         }
       }
       throw new Error(lastErr);
     }
 
-    // EXECUTE ACTIONS RETURNED BY JARVIS
-    async function executeActions(actions) {
+    async function executeActions(actions, statusCb) {
       if (!Array.isArray(actions) || !actions.length) return "";
       let html = "";
       let needSync = false;
@@ -527,21 +495,26 @@
       for (const a of actions) {
         try {
           if (a.type === "save_memory" && a.fact) {
-            await sb.from("jarvis_memory").insert({ category: a.category || "Personal", fact: a.fact });
+            if (statusCb) statusCb("🧠 Saving to Permanent Memory...");
+            const { error } = await sb.from("jarvis_memory").insert({ category: a.category || "Personal", fact: a.fact });
+            if (error) throw error;
             needSync = true;
-            html += `<div class="action-badge"><span>🧠 Saved to Permanent Memory: "${esc(a.fact)}"</span></div>`;
+            html += `<div class="action-badge"><span>🧠 Saved to Memory: "${esc(a.fact)}"</span></div>`;
           } else if (a.type === "add_reminder" && a.title) {
-            await sb.from("jarvis_reminders").insert({ title: a.title, due_text: a.due_text || "", status: "Pending" });
+            if (statusCb) statusCb("⏰ Saving Reminder...");
+            const { error } = await sb.from("jarvis_reminders").insert({ title: a.title, due_text: a.due_text || "", status: "Pending" });
+            if (error) throw error;
             needSync = true;
             const waText = encodeURIComponent(`⏰ JARVIS Reminder: ${a.title} ${a.due_text ? "(" + a.due_text + ")" : ""}`);
-            html += `<div class="action-badge"><span>⏰ Reminder Saved: "${esc(a.title)}"</span><a class="action-btn" target="_blank" href="https://wa.me/${PERSONAL_WA}?text=${waText}">💬 Send to My WhatsApp</a></div>`;
+            html += `<div class="action-badge"><span>⏰ Reminder Saved: "${esc(a.title)}"</span><a class="action-btn" target="_blank" href="https://wa.me/${PERSONAL_WA}?text=${waText}">💬 My WhatsApp</a></div>`;
           } else if (a.type === "complete_reminder" && a.id) {
-            await sb.from("jarvis_reminders").update({ status: "Done" }).eq("id", a.id);
+            const { error } = await sb.from("jarvis_reminders").update({ status: "Done" }).eq("id", a.id);
+            if (error) throw error;
             needSync = true;
             html += `<div class="action-badge"><span>✅ Reminder #${esc(a.id)} marked Done</span></div>`;
           } else if (a.type === "add_crm_lead" && a.customer_name) {
             const { data: { user } } = await sb.auth.getUser();
-            await sb.from("sales_leads").insert({
+            const { error } = await sb.from("sales_leads").insert({
               customer_name: a.customer_name,
               phone: a.phone || "",
               village_city: a.village_city || "",
@@ -552,6 +525,7 @@
               notes: a.notes || "Added via JARVIS",
               created_by: user?.id || null
             });
+            if (error) throw error;
             needSync = true;
             html += `<div class="action-badge"><span>📋 CRM Lead Added: ${esc(a.customer_name)}</span></div>`;
           } else if (a.type === "whatsapp_message") {
@@ -563,11 +537,16 @@
           } else if (a.type === "google_sheet_action") {
             const gasUrl = localStorage.getItem("jarvis_gas_url");
             if (!gasUrl) {
-              html += `<div class="action-badge"><span>📊 Google Sheet Bridge not connected yet (Step 3 mein ⚙️ Settings mein URL dalenge)</span></div>`;
+              html += `<div class="action-badge"><span>📊 Google Bridge URL missing — ⚙️ Settings mein paste karo</span></div>`;
             } else {
-              const r = await fetch(gasUrl, { method: "POST", body: JSON.stringify(a) });
-              const out = await r.text();
-              html += `<div class="action-badge"><span>📊 Google Workspace Action Done: ${esc(out.slice(0, 120))}</span></div>`;
+              if (statusCb) statusCb("📊 Running Google Sheets / Gmail action...");
+              const r = await fetchWithTimeout(gasUrl, { method: "POST", body: JSON.stringify(a), redirect: "follow" }, 18000);
+              const txt = await r.text();
+              let parsed = {};
+              try { parsed = JSON.parse(txt); } catch {}
+              const msg = parsed.message || txt.slice(0, 100);
+              const btn = parsed.url ? `<a class="action-btn" target="_blank" href="${esc(parsed.url)}">📊 Open Sheet →</a>` : "";
+              html += `<div class="action-badge"><span>📊 ${esc(msg)}</span>${btn}</div>`;
             }
           }
         } catch (e) {
@@ -578,7 +557,6 @@
       return html;
     }
 
-    // SEND MESSAGE
     async function sendMessage() {
       const inp = document.getElementById("msgInput");
       const text = inp.value.trim();
@@ -592,25 +570,25 @@
       clearPhoto();
 
       addBubble("user", text || "📸 [Photo sent for analysis]", imgSnap?.dataUrl);
-      const thinkingBubble = addBubble("ai", "⚡ Thinking & checking your live Brain...");
+      const thinkingBubble = addBubble("ai", "⚡ Connecting to JARVIS Brain...");
       document.getElementById("jarvisOrb").classList.add("active");
 
       const systemPrompt = `You are SAURABH JARVIS, the ultra-smart, loyal personal & business AI assistant of Saurabh Choudhary (Sarban Agro Vision, Sangaria & Founder of Saurabh Automates).
-Speak in crisp, warm Hinglish (Hindi + English mix) like a sharp personal assistant. Address him as "Boss" or "Saurabh".
+Speak in crisp, warm Hinglish (Hindi + English mix). Address him as "Boss" or "Saurabh".
 Current IST Time: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.
 
 LIVE DATABASE CONTEXT:
 - Permanent Memories: ${JSON.stringify(brain.memories)}
 - Reminders: ${JSON.stringify(brain.reminders)}
-- Website Inquiries (agency_inquiries): ${JSON.stringify(brain.inquiries)}
-- Sales CRM Leads (sales_leads): ${JSON.stringify(brain.leads)}
+- Website Inquiries: ${JSON.stringify(brain.inquiries)}
+- Sales CRM Leads: ${JSON.stringify(brain.leads)}
 - Recent Chat: ${JSON.stringify(chatHistory.slice(-6))}
 
-You MUST reply ONLY in valid JSON with this exact format:
+Reply ONLY in valid JSON:
 {
   "reply": "Your crisp Hinglish reply to Saurabh",
   "actions": [
-    // Include ONLY actions actually requested by Saurabh (or empty array [] if just answering):
+    // Include ONLY requested actions (or [] if just answering):
     // {"type":"save_memory","category":"Personal|Business|Finance|Contact","fact":"..."}
     // {"type":"add_reminder","title":"...","due_text":"..."}
     // {"type":"complete_reminder","id":123}
@@ -620,17 +598,13 @@ You MUST reply ONLY in valid JSON with this exact format:
     // {"type":"google_sheet_action","action_type":"create_sheet|append_row|draft_email","sheet_name":"...","headers":["..."],"row_data":["..."],"email_to":"...","email_subject":"...","email_body":"..."}
   ]
 }
-If an image is attached (bill, visiting card, note, slip), extract all key details clearly and trigger save_memory or add_crm_lead if helpful.
-
 USER MESSAGE: ${text || "Is photo ko dhyan se padho aur saari important details batao."}`;
 
       const parts = [{ text: systemPrompt }];
-      if (imgSnap) {
-        parts.push({ inlineData: { mimeType: imgSnap.mimeType, data: imgSnap.base64 } });
-      }
+      if (imgSnap) parts.push({ inlineData: { mimeType: imgSnap.mimeType, data: imgSnap.base64 } });
 
       try {
-        const raw = await callGeminiWithFallback(apiKey, parts);
+        const raw = await callGeminiWithFallback(apiKey, parts, s => thinkingBubble.textContent = s);
         let parsed;
         try { parsed = JSON.parse(raw); }
         catch {
@@ -638,7 +612,7 @@ USER MESSAGE: ${text || "Is photo ko dhyan se padho aur saari important details 
           parsed = match ? JSON.parse(match[0]) : { reply: raw, actions: [] };
         }
         const reply = parsed.reply || "Done Boss!";
-        const actionHtml = await executeActions(parsed.actions || []);
+        const actionHtml = await executeActions(parsed.actions || [], s => thinkingBubble.textContent = s);
         thinkingBubble.innerHTML = esc(reply) + actionHtml;
         chatHistory.push({ user: text, jarvis: reply });
         speakText(reply);
