@@ -1,651 +1,977 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JARVIS — Saurabh Personal AI</title>
+  <title>SAURABH JARVIS — v4 PRO</title>
+  <meta name="theme-color" content="#040711" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #040814; --panel: #0b1326; --card: #111c36; --border: #1e2e52;
-      --cyan: #22d3ee; --green: #22c55e; --text: #f8fafc; --muted: #94a3b8;
+      --bg: #040711;
+      --panel: rgba(13, 21, 38, 0.85);
+      --border: rgba(56, 189, 248, 0.22);
+      --cyan: #00e5ff;
+      --blue: #38bdf8;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0b1836 0%, var(--bg) 60%);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-    .hud {
-      background: rgba(11, 19, 38, 0.95); border-bottom: 1px solid var(--border);
-      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0;
+    /* Top HUD */
+    header {
+      padding: 10px 12px 8px;
+      background: rgba(4, 7, 17, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    .brand h1 {
+      font-size: 15px;
+      letter-spacing: 1.2px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ver-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.08);
+    }
+    .hud-controls {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hud-controls::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill-btn.active-cyan {
+      background: rgba(0, 229, 255, 0.2);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+    }
+    .pill-btn.active-green {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+    }
+    .pill-btn.active-rose {
+      background: rgba(244, 63, 94, 0.24);
+      border-color: var(--rose);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.4);
+    }
+
+    /* Animated JARVIS Orb */
+    .orb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: rgba(8, 14, 28, 0.65);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+    }
     .orb {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #67e8f9, #0284c7 60%, #0f172a);
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.6); transition: transform 0.2s;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #a5f3fc, #0284c7 60%, #082f49);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.55);
+      position: relative;
+      transition: all 0.25s;
+      cursor: pointer;
     }
-    .orb.active {
+    .orb.listening {
+      background: radial-gradient(circle at 35% 35%, #fda4af, #e11d48 65%, #4c0519);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.85);
       animation: pulse 1s infinite;
-      background: radial-gradient(circle at 35% 35%, #86efac, #16a34a 60%, #052e16);
-      box-shadow: 0 0 24px rgba(34, 197, 94, 0.9);
     }
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.16); } }
-    .title { font-weight: 800; font-size: 0.92rem; }
-    .title span { color: var(--cyan); }
-    .sub { font-size: 0.68rem; color: var(--green); }
-    .hud-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-    .icon-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 6px 8px; border-radius: 9px; font-size: 0.72rem; cursor: pointer; font-weight: 700;
+    .orb.thinking {
+      background: radial-gradient(circle at 35% 35%, #fde68a, #d97706 65%, #451a03);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.8);
+      animation: spin 1.2s linear infinite;
     }
-    .icon-btn.on { border-color: var(--cyan); color: var(--cyan); }
-    .icon-btn.hf-on { border-color: var(--green); color: #86efac; background: rgba(34,197,94,0.16); }
+    .orb.speaking {
+      background: radial-gradient(circle at 35% 35%, #6ee7b7, #059669 65%, #022c22);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.85);
+      animation: pulse 0.7s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    #statusText {
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 600;
+    }
 
-    .tabs { display: flex; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    /* Quick Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(6, 10, 20, 0.8);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+    }
     .tab {
-      flex: 1; padding: 9px 6px; text-align: center; font-size: 0.78rem; font-weight: 700;
-      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      border: 1px solid transparent;
     }
-    .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(34, 211, 238, 0.06); }
+    .tab.active {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--border);
+    }
 
-    .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
-    .login-card {
-      width: 100%; max-width: 390px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    /* Main Panels */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 10px 0 5px; }
-    input {
-      width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
-      background: #060d1f; color: var(--text); font-size: 0.92rem; outline: none;
-    }
-    input:focus { border-color: var(--cyan); }
-    .btn-main {
-      width: 100%; padding: 12px; border-radius: 10px; border: none; margin-top: 16px;
-      background: linear-gradient(135deg, #22d3ee, #22c55e); color: #04131c;
-      font-weight: 800; font-size: 0.95rem; cursor: pointer;
-    }
-    .err { color: #f87171; font-size: 0.82rem; margin-top: 10px; }
-
-    .view { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .hidden { display: none !important; }
 
-    .chips {
-      display: flex; gap: 7px; padding: 8px 12px; overflow-x: auto; flex-shrink: 0;
-      border-bottom: 1px solid rgba(30,46,82,0.5);
+    .msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      white-space: nowrap; background: var(--card); border: 1px solid var(--border);
-      color: #cbd5e1; padding: 6px 11px; border-radius: 999px; font-size: 0.75rem; cursor: pointer;
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #fff;
+      border-bottom-right-radius: 4px;
     }
-    .chip:hover { border-color: var(--cyan); color: var(--cyan); }
-
-    .chat { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .msg { max-width: 88%; padding: 12px 14px; border-radius: 14px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
-    .msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; border-bottom-right-radius: 4px; }
-    .msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .msg img { max-width: 220px; border-radius: 10px; display: block; margin-bottom: 8px; border: 1px solid var(--border); }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg img.thumb {
+      max-width: 180px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      display: block;
+      border: 1px solid var(--border);
+    }
     .action-badge {
-      margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem;
-      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    }
-    .action-btn {
-      background: var(--green); color: #052e16; text-decoration: none; font-weight: 700;
-      padding: 5px 10px; border-radius: 7px; font-size: 0.78rem;
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      text-decoration: none;
     }
 
-    .img-preview {
-      padding: 8px 14px; background: var(--panel); border-top: 1px solid var(--border);
-      display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--cyan);
+    /* Quick Action Chips */
+    .quick-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .img-preview img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
-    .composer {
-      background: var(--panel); border-top: 1px solid var(--border);
-      padding: 10px 12px; display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    .quick-bar::-webkit-scrollbar { display: none; }
+    .q-chip {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      cursor: pointer;
     }
-    .composer input[type="text"] { flex: 1; padding: 11px 14px; border-radius: 999px; }
-    .circle-btn {
-      width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 1.1rem; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .circle-btn.mic.listening { background: #ef4444; border-color: #f87171; animation: pulse 0.9s infinite; }
-    .circle-btn.send { background: linear-gradient(135deg, #22d3ee, #22c55e); color: #04131c; border: none; font-weight: 900; }
 
-    .list-wrap { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .item-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    /* Bottom Composer */
+    footer {
+      padding: 8px 10px 10px;
+      background: rgba(4, 7, 17, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
-    .item-tag { display: inline-block; font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; background: rgba(34,211,238,0.14); color: var(--cyan); margin-bottom: 6px; font-weight: 700; }
-    .item-text { font-size: 0.9rem; line-height: 1.45; }
-    .item-meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
-    .mini-btn { background: #1e293b; color: #e2e8f0; border: none; padding: 6px 9px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--cyan);
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-btn.recording {
+      background: var(--rose);
+      color: #fff;
+      border-color: var(--rose);
+      box-shadow: 0 0 14px var(--rose);
+    }
+    #userInput {
+      flex: 1;
+      padding: 10px 13px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    #sendBtn {
+      padding: 0 15px;
+      height: 40px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(135deg, #00e5ff, #0284c7);
+      color: #020617;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
 
+    /* Cards for Memory / Reminders */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+    }
+    .card-title { font-size: 13px; font-weight: 700; color: var(--cyan); margin-bottom: 4px; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    /* Modal */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 99;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
     }
     .modal {
-      width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 22px; max-height: 90dvh; overflow-y: auto;
+      width: 100%;
+      max-width: 420px;
+      background: #0b1326;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+    .modal h2 { font-size: 16px; color: var(--cyan); }
+    .modal label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 3px; }
+    .modal input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #040711;
+      color: #fff;
+      font-size: 13px;
+    }
+    .btn-primary {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #00e5ff, #0284c7);
+      color: #020617;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <div class="hud">
+<header>
+  <div class="top-row">
     <div class="brand">
-      <div id="jarvisOrb" class="orb"></div>
-      <div>
-        <div class="title">SAURABH <span>JARVIS</span></div>
-        <div class="sub" id="statusText">🔒 Locked</div>
-      </div>
+      <div class="brand-dot"></div>
+      <h1>SAURABH JARVIS</h1>
+      <span id="verPill" class="ver-pill">v4 PRO</span>
     </div>
-    <div id="hudBtns" class="hud-btns hidden">
-      <button id="bgToggle" class="icon-btn hidden" onclick="toggleBgMode()">⚡ BG</button>
-      <button id="hfToggle" class="icon-btn" onclick="toggleHandsFree()">🎙️ Auto</button>
-      <button id="speakToggle" class="icon-btn on" onclick="toggleSpeak()">🔊</button>
-      <button class="icon-btn" onclick="openSettings()">⚙️</button>
-      <button class="icon-btn" onclick="logout()">⎋</button>
-    </div>
+    <button class="pill-btn" onclick="openSettings()">⚙️ Settings</button>
   </div>
-
-  <div id="loginView" class="login-wrap">
-    <div class="login-card">
-      <h2>⚡ Unlock Saurabh JARVIS</h2>
-      <p style="color:var(--muted);font-size:0.84rem;margin:6px 0 16px;">Native Android AI + Torch + Apps + Memory + Google Sheets</p>
-      <label>Owner Email</label>
-      <input type="email" id="email" value="saurabh10306@gmail.com" />
-      <label>Supabase Password</label>
-      <input type="password" id="password" placeholder="Enter your Owner password" onkeydown="if(event.key==='Enter') login()" />
-      <button class="btn-main" id="loginBtn" onclick="login()">Initialize JARVIS →</button>
-      <div id="loginErr" class="err"></div>
-    </div>
+  <div class="hud-controls">
+    <button id="liveCallBtn" class="pill-btn" onclick="toggleLiveCall()">📞 Live Call</button>
+    <button id="screenBtn" class="pill-btn" onclick="toggleScreenShare()">🖥️ Screen</button>
+    <button id="bgBtn" class="pill-btn" onclick="toggleBgVoice()">⚡ BG Voice</button>
+    <button id="ttsBtn" class="pill-btn active-cyan" onclick="toggleSpeaker()">🔊 Speaker ON</button>
   </div>
+</header>
 
-  <div id="appShell" class="view hidden">
-    <div class="tabs">
-      <div class="tab active" id="tabChat" onclick="switchTab('chat')">💬 JARVIS</div>
-      <div class="tab" id="tabMem" onclick="switchTab('mem')">🧠 Memory (<span id="memCount">0</span>)</div>
-      <div class="tab" id="tabRem" onclick="switchTab('rem')">⏰ Reminders (<span id="remCount">0</span>)</div>
+<div class="orb-bar">
+  <div id="jarvisOrb" class="orb" onclick="toggleMic()" title="Tap to Speak"></div>
+  <div id="statusText">Ready Boss — Boliye ya Live Call start karein</div>
+</div>
+
+<div class="tabs">
+  <div id="tabChat" class="tab active" onclick="switchTab('chat')">💬 JARVIS</div>
+  <div id="tabMem" class="tab" onclick="switchTab('mem')">🧠 Memory (<span id="memCount">0</span>)</div>
+  <div id="tabRem" class="tab" onclick="switchTab('rem')">⏰ Reminders (<span id="remCount">0</span>)</div>
+</div>
+
+<main id="chatView"></main>
+<main id="memView" class="hidden"></main>
+<main id="remView" class="hidden"></main>
+
+<div class="quick-bar">
+  <button class="q-chip" onclick="quickSend('Torch on karo')">🔦 Torch ON</button>
+  <button class="q-chip" onclick="quickSend('Torch off karo')">🌑 Torch OFF</button>
+  <button class="q-chip" onclick="quickSend('Hindi bhajan chalao')">🎵 Bhajan</button>
+  <button class="q-chip" onclick="quickSend('Meri screen par abhi kya dikh raha hai?')">🖥️ Dekho Screen</button>
+  <button class="q-chip" onclick="quickSend('Aaj ke leads aur reminders batao')">📊 Daily Brief</button>
+</div>
+
+<footer>
+  <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" onchange="onPhotoPicked(event)" />
+  <button class="icon-btn" onclick="document.getElementById('camInput').click()" title="Camera">📷</button>
+  <button id="micBtn" class="icon-btn" onclick="toggleMic()" title="Mic">🎙️</button>
+  <input id="userInput" type="text" placeholder="JARVIS ko command do..." onkeydown="if(event.key==='Enter') sendMessage()" />
+  <button id="sendBtn" onclick="sendMessage()">Send</button>
+</footer>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal-bg hidden">
+  <div class="modal">
+    <h2>⚙️ SAURABH JARVIS PRO Settings</h2>
+    <div>
+      <label>Gemini API Key (Saved only on your phone)</label>
+      <input id="setGeminiKey" type="password" placeholder="AIzaSy..." />
     </div>
-
-    <div id="viewChat" class="view">
-      <div class="chips">
-        <div class="chip" onclick="quickAsk('Torch on karo')">🔦 Torch ON</div>
-        <div class="chip" onclick="quickAsk('Torch off karo')">🔦 Torch OFF</div>
-        <div class="chip" onclick="quickAsk('WhatsApp khol do')">💬 WhatsApp</div>
-        <div class="chip" onclick="quickAsk('Music bhajan app khol do')">🎵 Bhajan App</div>
-        <div class="chip" onclick="quickAsk('Meri website par kitni leads aayi hain?')">🌐 Leads</div>
-      </div>
-
-      <div id="chatBox" class="chat"></div>
-
-      <div id="imgPreview" class="img-preview hidden">
-        <img id="previewThumb" src="" />
-        <span style="flex:1;">📸 Photo ready for JARVIS Vision</span>
-        <button class="mini-btn" onclick="clearPhoto()">✖</button>
-      </div>
-
-      <div class="composer">
-        <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="onPhotoSelect(event)" />
-        <button class="circle-btn" onclick="document.getElementById('photoInput').click()">📸</button>
-        <button id="micBtn" class="circle-btn mic" onclick="toggleMic()">🎙️</button>
-        <input type="text" id="msgInput" placeholder="Bolo 'Torch jalao' ya 'WhatsApp kholo'..." onkeydown="if(event.key==='Enter') sendMessage()" />
-        <button class="circle-btn send" onclick="sendMessage()">➤</button>
-      </div>
+    <div>
+      <label>Google Workspace Bridge URL (/exec)</label>
+      <input id="setBridgeUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
     </div>
-
-    <div id="viewMem" class="list-wrap hidden"></div>
-    <div id="viewRem" class="list-wrap hidden"></div>
+    <div>
+      <label>Owner Email (Supabase Sync)</label>
+      <input id="setEmail" type="email" value="saurabh10306@gmail.com" />
+    </div>
+    <div>
+      <label>Owner Password (Supabase Sync)</label>
+      <input id="setPass" type="password" placeholder="Supabase login password" />
+    </div>
+    <button class="btn-primary" onclick="saveSettings()">💾 Save & Sync Brain</button>
+    <button class="btn-ghost" onclick="closeSettings()">Close</button>
+    <div id="settingsMsg" style="font-size:12px;color:#38bdf8;"></div>
   </div>
+</div>
 
-  <div id="settingsModal" class="modal-bg hidden">
-    <div class="modal">
-      <h3 style="margin-bottom:6px;">⚙️ JARVIS Brain Settings</h3>
-      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;">Saved safely ONLY on your device (localStorage).</p>
-      <label>Gemini API Key (Required)</label>
-      <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
-      <label>Google Sheets / Gmail Bridge URL</label>
-      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-      <div style="display:flex; gap:10px; margin-top:16px;">
-        <button class="btn-main" style="margin:0;" onclick="saveSettings()">Save Settings</button>
-        <button class="icon-btn" onclick="closeSettings()">Close</button>
-      </div>
-    </div>
-  </div>
+<script>
+const SUPABASE_URL = "https://vhcbryavlfkdatywwltk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_aoWqtArIolTQdfNgR-KfLw_Pxq01Hx_";
+const WA_PERSONAL = "918005613533";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  <script>
-    const SUPABASE_URL = "https://vhcbryavlfkdatywwltk.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_aoWqtArIolTQdfNgR-KfLw_Pxq01Hx_";
-    const PERSONAL_WA = "918005613533";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const hasNative = () => !!(window.AndroidJarvis && window.AndroidJarvis.isNative && window.AndroidJarvis.isNative());
+const hasNative = () => typeof window.AndroidJarvis !== "undefined";
+let speakerOn = true;
+let liveCallActive = false;
+let screenShareActive = false;
+let pendingImageB64 = null;
+let chatHistory = [];
+let cachedMemories = [];
+let cachedReminders = [];
+let cachedLeads = [];
+let cachedInquiries = [];
+let webRec = null;
 
-    let autoSpeak = true;
-    let handsFree = false;
-    let bgOn = false;
-    let isBusy = false;
-    let brain = { memories: [], reminders: [], inquiries: [], leads: [] };
-    let chatHistory = [];
-    let pendingImage = null;
-    let recognition = null;
-    let isListening = false;
+// --- Native Callbacks from Kotlin v3.0 PRO ---
+window.onJarvisMicState = (listening) => {
+  const orb = document.getElementById("jarvisOrb");
+  const btn = document.getElementById("micBtn");
+  if (listening) {
+    orb.className = "orb listening";
+    btn.classList.add("recording");
+    setStatus(liveCallActive ? "📞 Live Call: Sun raha hoon Boss..." : "🎙️ Sun raha hoon Boss...");
+  } else {
+    orb.className = "orb";
+    btn.classList.remove("recording");
+  }
+};
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-    function cleanPhone(raw) {
-      const d = String(raw || "").replace(/\D/g, "");
-      return d.length === 10 ? "91" + d : d;
-    }
-    async function fetchWithTimeout(url, opts = {}, ms = 18000) {
-      const ctrl = new AbortController();
-      const id = setTimeout(() => ctrl.abort(), ms);
-      try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
-      finally { clearTimeout(id); }
-    }
+window.onJarvisVoiceInput = (text) => {
+  if (!text || !text.trim()) return;
+  document.getElementById("userInput").value = text;
+  sendMessage();
+};
 
-    async function init() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) enterApp();
-    }
-    async function login() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const err = document.getElementById("loginErr");
-      err.textContent = "";
-      document.getElementById("loginBtn").textContent = "Booting JARVIS...";
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      document.getElementById("loginBtn").textContent = "Initialize JARVIS →";
-      if (error) err.textContent = "❌ " + error.message;
-      else enterApp();
-    }
-    async function logout() { await sb.auth.signOut(); location.reload(); }
-    async function enterApp() {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
-      document.getElementById("hudBtns").classList.remove("hidden");
-      if (hasNative()) {
-        document.getElementById("bgToggle").classList.remove("hidden");
-        document.getElementById("statusText").textContent = "🟢 Native Android Mode";
-      } else {
-        document.getElementById("statusText").textContent = "🟢 Web Brain Online";
-      }
-      await syncBrain();
-      if (!localStorage.getItem("jarvis_gemini_key")) openSettings();
-      if (!chatHistory.length) {
-        addBubble("ai", hasNative()
-          ? "Namaste Boss! ⚡ Native Android JARVIS Online!\n\nAb mujhe sidha bolo: Torch jalao, WhatsApp kholo, Bhajan/YouTube kholo, Alarm lagao, Google Sheet banao, ya kuch bhi yaad rakhwao!"
-          : "Namaste Boss! ⚡ JARVIS Brain Online!");
-      }
-    }
+window.onJarvisVoiceError = (code) => {
+  if (liveCallActive) {
+    setTimeout(() => {
+      if (liveCallActive && hasNative()) window.AndroidJarvis.startListening();
+    }, 900);
+  } else {
+    setStatus("Ready Boss — Dobara mic dabayein");
+  }
+};
 
-    function openSettings() {
-      document.getElementById("geminiKeyInput").value = localStorage.getItem("jarvis_gemini_key") || "";
-      document.getElementById("gasUrlInput").value = localStorage.getItem("jarvis_gas_url") || "";
-      document.getElementById("settingsModal").classList.remove("hidden");
-    }
-    function closeSettings() { document.getElementById("settingsModal").classList.add("hidden"); }
-    function saveSettings() {
-      const k = document.getElementById("geminiKeyInput").value.trim();
-      const g = document.getElementById("gasUrlInput").value.trim();
-      if (k) localStorage.setItem("jarvis_gemini_key", k);
-      if (g) localStorage.setItem("jarvis_gas_url", g); else localStorage.removeItem("jarvis_gas_url");
-      closeSettings();
-    }
+window.onJarvisSpeakDone = () => {
+  document.getElementById("jarvisOrb").className = "orb";
+  if (liveCallActive) {
+    setStatus("📞 Live Call: Aap boliye Boss...");
+    setTimeout(() => {
+      if (liveCallActive && hasNative()) window.AndroidJarvis.startListening();
+    }, 450);
+  } else {
+    setStatus("Ready Boss");
+  }
+};
 
-    function toggleBgMode() {
-      if (!hasNative()) return;
-      bgOn = !bgOn;
-      const res = window.AndroidJarvis.setBackground(bgOn);
-      const btn = document.getElementById("bgToggle");
-      btn.classList.toggle("hf-on", bgOn);
-      btn.textContent = bgOn ? "🟢 BG ON" : "⚡ BG";
-      window.AndroidJarvis.toast(res);
-    }
+window.onJarvisScreenState = (active) => {
+  screenShareActive = !!active;
+  const btn = document.getElementById("screenBtn");
+  if (screenShareActive) {
+    btn.classList.add("active-green");
+    btn.textContent = "🖥️ Screen LIVE";
+    addMsg("bot", "🖥️ Live Screen Share ON ho gaya Boss! Ab koi bhi app kholo aur mujhse poochho — main live screen dekh ke jawab doonga.");
+    speakText("Live screen share on ho gaya Boss!");
+  } else {
+    btn.classList.remove("active-green");
+    btn.textContent = "🖥️ Screen";
+  }
+};
 
-    function switchTab(t) {
-      ["chat","mem","rem"].forEach(x => {
-        document.getElementById("view" + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle("hidden", x !== t);
-        document.getElementById("tab" + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle("active", x === t);
-      });
-    }
-
-    async function syncBrain() {
-      const [mRes, rRes, iRes, lRes] = await Promise.all([
-        sb.from("jarvis_memory").select("*").order("created_at", { ascending: false }).limit(50),
-        sb.from("jarvis_reminders").select("*").order("created_at", { ascending: false }).limit(30),
-        sb.from("agency_inquiries").select("*").order("created_at", { ascending: false }).limit(20),
-        sb.from("sales_leads").select("*").order("created_at", { ascending: false }).limit(20)
-      ]);
-      brain.memories = mRes.data || [];
-      brain.reminders = rRes.data || [];
-      brain.inquiries = iRes.data || [];
-      brain.leads = lRes.data || [];
-      document.getElementById("memCount").textContent = brain.memories.length;
-      document.getElementById("remCount").textContent = brain.reminders.filter(r => r.status !== "Done").length;
-      renderMemories();
-      renderReminders();
-    }
-
-    function renderMemories() {
-      const el = document.getElementById("viewMem");
-      if (!brain.memories.length) { el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px;">No memories yet.</div>`; return; }
-      el.innerHTML = brain.memories.map(m => `
-        <div class="item-card">
-          <div><span class="item-tag">${esc(m.category || "General")}</span><div class="item-text">${esc(m.fact)}</div></div>
-          <button class="mini-btn" onclick="deleteMemory(${m.id})">🗑️</button>
-        </div>`).join("");
-    }
-    function renderReminders() {
-      const el = document.getElementById("viewRem");
-      if (!brain.reminders.length) { el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px;">No reminders yet.</div>`; return; }
-      el.innerHTML = brain.reminders.map(r => {
-        const done = r.status === "Done";
-        const waText = encodeURIComponent(`⏰ JARVIS Reminder: ${r.title}${r.due_text ? " (" + r.due_text + ")" : ""}`);
-        return `
-          <div class="item-card" style="opacity:${done ? 0.55 : 1}">
-            <div>
-              <span class="item-tag">${done ? "✅ Done" : "⏰ Pending"}</span>
-              <div class="item-text" style="text-decoration:${done ? "line-through" : "none"}">${esc(r.title)}</div>
-              ${r.due_text ? `<div class="item-meta">🕒 ${esc(r.due_text)}</div>` : ""}
-            </div>
-            <div style="display:flex; gap:6px;">
-              <a class="mini-btn" style="text-decoration:none;background:#16a34a;color:#fff;" target="_blank" href="https://wa.me/${PERSONAL_WA}?text=${waText}">💬</a>
-              ${!done ? `<button class="mini-btn" onclick="markRemDone(${r.id})">✔</button>` : ""}
-            </div>
-          </div>`;
-      }).join("");
-    }
-    async function deleteMemory(id) { await sb.from("jarvis_memory").delete().eq("id", id); syncBrain(); }
-    async function markRemDone(id) { await sb.from("jarvis_reminders").update({ status: "Done" }).eq("id", id); syncBrain(); }
-
-    function onPhotoSelect(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = reader.result;
-        pendingImage = { base64: dataUrl.split(",")[1], mimeType: file.type || "image/jpeg", dataUrl };
-        document.getElementById("previewThumb").src = dataUrl;
-        document.getElementById("imgPreview").classList.remove("hidden");
-      };
-      reader.readAsDataURL(file);
-    }
-    function clearPhoto() {
-      pendingImage = null; document.getElementById("photoInput").value = "";
-      document.getElementById("imgPreview").classList.add("hidden");
-    }
-
-    function toggleSpeak() {
-      autoSpeak = !autoSpeak;
-      const btn = document.getElementById("speakToggle");
-      btn.textContent = autoSpeak ? "🔊" : "🔇";
-      btn.classList.toggle("on", autoSpeak);
-      if (!autoSpeak) speechSynthesis.cancel();
-    }
-
-    function toggleHandsFree() {
-      handsFree = !handsFree;
-      const btn = document.getElementById("hfToggle");
-      btn.classList.toggle("hf-on", handsFree);
-      btn.textContent = handsFree ? "🟢 Auto" : "🎙️ Auto";
-      if (handsFree) startListening();
-      else if (recognition) recognition.stop();
-    }
-
-    function speakText(text) {
-      if (!autoSpeak || !("speechSynthesis" in window)) {
-        if (handsFree && !isBusy) setTimeout(startListening, 400);
-        return;
-      }
-      speechSynthesis.cancel();
-      const clean = text.replace(/[*#_`~]/g, "").replace(/\b\d{8,12}\b/g, n => n.split("").join(" ")).slice(0, 450);
-      const u = new SpeechSynthesisUtterance(clean);
-      u.lang = "hi-IN"; u.rate = 1.05;
-      u.onstart = () => document.getElementById("jarvisOrb").classList.add("active");
-      u.onend = () => {
-        document.getElementById("jarvisOrb").classList.remove("active");
-        if (handsFree && !isBusy) setTimeout(startListening, 500);
-      };
-      speechSynthesis.speak(u);
-    }
-
-    function startListening() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR || isListening || isBusy) return;
-      recognition = new SR();
-      recognition.lang = "hi-IN";
-      recognition.interimResults = false;
-      isListening = true;
-      document.getElementById("micBtn").classList.add("listening");
-      document.getElementById("jarvisOrb").classList.add("active");
-      recognition.onresult = (ev) => {
-        const heard = ev.results[0][0].transcript.trim();
-        if (!heard) return;
-        document.getElementById("msgInput").value = heard;
-        sendMessage();
-      };
-      recognition.onerror = () => {};
-      recognition.onend = () => {
-        isListening = false;
-        document.getElementById("micBtn").classList.remove("listening");
-        document.getElementById("jarvisOrb").classList.remove("active");
-        if (handsFree && !isBusy && !speechSynthesis.speaking) setTimeout(startListening, 700);
-      };
-      try { recognition.start(); } catch {}
-    }
-
-    function toggleMic() {
-      if (isListening && recognition) recognition.stop();
-      else startListening();
-    }
-    function quickAsk(text) { document.getElementById("msgInput").value = text; sendMessage(); }
-
-    function addBubble(role, text, imgUrl = null, actionHtml = "") {
-      const box = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = "msg " + role;
-      div.innerHTML = `${imgUrl ? `<img src="${imgUrl}" />` : ""}${esc(text)}${actionHtml}`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-      return div;
-    }
-
-    async function callGeminiWithFallback(apiKey, parts, statusCb) {
-      const models = [
-        { name: "gemini-3.5-flash-lite", thinking: false },
-        { name: "gemini-3.8-flash", thinking: true }
-      ];
-      let lastErr = "Timeout or network error";
-      for (const m of models) {
-        for (let attempt = 0; attempt < 4; attempt++) {
-          try {
-            if (statusCb) statusCb(`⚡ Brain thinking (${m.name})...`);
-            const body = {
-              contents: [{ role: "user", parts }],
-              generationConfig: { temperature: 0.3, responseMimeType: "application/json" }
-            };
-            if (m.thinking) body.generationConfig.thinkingConfig = { thinkingLevel: "low" };
-            const res = await fetchWithTimeout(
-              `https://generativelanguage.googleapis.com/v1beta/models/${m.name}:generateContent?key=${encodeURIComponent(apiKey)}`,
-              { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
-              20000
-            );
-            if (res.status === 429 || res.status === 503) {
-              await new Promise(r => setTimeout(r, 1500 * Math.pow(2, attempt))); continue;
-            }
-            const json = await res.json();
-            if (!res.ok) { lastErr = json?.error?.message || ("HTTP " + res.status); break; }
-            const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (raw) return raw;
-          } catch (e) {
-            lastErr = e.name === "AbortError" ? "Request timed out" : e.message;
-            await new Promise(r => setTimeout(r, 1200 * Math.pow(2, attempt)));
-          }
-        }
-      }
-      throw new Error(lastErr);
-    }
-
-    async function executeActions(actions, statusCb) {
-      if (!Array.isArray(actions) || !actions.length) return "";
-      let html = ""; let needSync = false;
-
-      for (const a of actions) {
-        try {
-          if (a.type === "torch") {
-            if (hasNative()) {
-              const out = window.AndroidJarvis.toggleTorch(a.mode || "toggle");
-              html += `<div class="action-badge"><span>🔦 ${esc(out)}</span></div>`;
-            } else {
-              html += `<div class="action-badge"><span>🔦 Install Saurabh-JARVIS.apk for native Torch</span></div>`;
-            }
-          } else if (a.type === "open_app" && a.app) {
-            if (hasNative()) {
-              const out = window.AndroidJarvis.openApp(a.app);
-              html += `<div class="action-badge"><span>📱 ${esc(out)}</span></div>`;
-            } else {
-              html += `<div class="action-badge"><span>📱 Install Saurabh-JARVIS.apk to open ${esc(a.app)}</span></div>`;
-            }
-          } else if (a.type === "set_alarm") {
-            if (hasNative()) {
-              const out = window.AndroidJarvis.setAlarm(Number(a.hour) || 7, Number(a.minute) || 0, a.label || "JARVIS Alarm");
-              html += `<div class="action-badge"><span>⏰ ${esc(out)}</span></div>`;
-            } else {
-              html += `<div class="action-badge"><span>⏰ Native Alarm works in Saurabh-JARVIS.apk</span></div>`;
-            }
-          } else if (a.type === "background_mode") {
-            if (hasNative()) {
-              bgOn = !!a.on;
-              const out = window.AndroidJarvis.setBackground(bgOn);
-              const btn = document.getElementById("bgToggle");
-              btn.classList.toggle("hf-on", bgOn);
-              btn.textContent = bgOn ? "🟢 BG ON" : "⚡ BG";
-              html += `<div class="action-badge"><span>⚡ ${esc(out)}</span></div>`;
-            }
-          } else if (a.type === "call_number" && a.phone) {
-            if (hasNative()) {
-              const out = window.AndroidJarvis.makeCall(a.phone);
-              html += `<div class="action-badge"><span>📞 ${esc(out)}</span></div>`;
-            } else {
-              html += `<div class="action-badge"><span>📞 Call ${esc(a.name || a.phone)}</span><a class="action-btn" href="tel:${esc(a.phone)}">Dial Now →</a></div>`;
-            }
-          } else if (a.type === "save_memory" && a.fact) {
-            const { error } = await sb.from("jarvis_memory").insert({ category: a.category || "Personal", fact: a.fact });
-            if (error) throw error; needSync = true;
-            html += `<div class="action-badge"><span>🧠 Saved to Memory: "${esc(a.fact)}"</span></div>`;
-          } else if (a.type === "add_reminder" && a.title) {
-            const { error } = await sb.from("jarvis_reminders").insert({ title: a.title, due_text: a.due_text || "", status: "Pending" });
-            if (error) throw error; needSync = true;
-            const waText = encodeURIComponent(`⏰ JARVIS Reminder: ${a.title} ${a.due_text ? "(" + a.due_text + ")" : ""}`);
-            html += `<div class="action-badge"><span>⏰ Reminder Saved: "${esc(a.title)}"</span><a class="action-btn" target="_blank" href="https://wa.me/${PERSONAL_WA}?text=${waText}">💬 My WhatsApp</a></div>`;
-          } else if (a.type === "complete_reminder" && a.id) {
-            const { error } = await sb.from("jarvis_reminders").update({ status: "Done" }).eq("id", a.id);
-            if (error) throw error; needSync = true;
-            html += `<div class="action-badge"><span>✅ Reminder #${esc(a.id)} marked Done</span></div>`;
-          } else if (a.type === "add_crm_lead" && a.customer_name) {
-            const { data: { user } } = await sb.auth.getUser();
-            const { error } = await sb.from("sales_leads").insert({
-              customer_name: a.customer_name, phone: a.phone || "", village_city: a.village_city || "",
-              machine_interested: a.machine_interested || "", estimated_amount: Number(a.estimated_amount) || 0,
-              lead_status: "New", salesman_name: "Saurabh (JARVIS)", notes: a.notes || "Added via JARVIS", created_by: user?.id || null
-            });
-            if (error) throw error; needSync = true;
-            html += `<div class="action-badge"><span>📋 CRM Lead Added: ${esc(a.customer_name)}</span></div>`;
-          } else if (a.type === "whatsapp_message") {
-            const num = cleanPhone(a.phone) || PERSONAL_WA;
-            const url = `https://wa.me/${num}?text=${encodeURIComponent(a.text || "")}`;
-            html += `<div class="action-badge"><span>💬 WhatsApp Ready (+${esc(num)})</span><a class="action-btn" target="_blank" href="${url}">Open WhatsApp →</a></div>`;
-          } else if (a.type === "google_sheet_action") {
-            const gasUrl = localStorage.getItem("jarvis_gas_url");
-            if (!gasUrl) { html += `<div class="action-badge"><span>📊 Google Bridge URL missing in ⚙️ Settings</span></div>`; }
-            else {
-              if (statusCb) statusCb("📊 Running Google Sheets / Gmail action...");
-              const r = await fetchWithTimeout(gasUrl, { method: "POST", body: JSON.stringify(a), redirect: "follow" }, 18000);
-              const txt = await r.text(); let parsed = {}; try { parsed = JSON.parse(txt); } catch {}
-              const btn = parsed.url ? `<a class="action-btn" target="_blank" href="${esc(parsed.url)}">📊 Open Sheet →</a>` : "";
-              html += `<div class="action-badge"><span>📊 ${esc(parsed.message || txt.slice(0, 100))}</span>${btn}</div>`;
-            }
-          }
-        } catch (e) {
-          html += `<div class="action-badge" style="color:#fca5a5;"><span>⚠️ Action error: ${esc(e.message)}</span></div>`;
-        }
-      }
-      if (needSync) await syncBrain();
-      return html;
-    }
-
-    async function sendMessage() {
-      const inp = document.getElementById("msgInput");
-      const text = inp.value.trim();
-      if ((!text && !pendingImage) || isBusy) return;
-      const apiKey = localStorage.getItem("jarvis_gemini_key");
-      if (!apiKey) { openSettings(); return; }
-
-      isBusy = true;
-      if (isListening && recognition) recognition.stop();
-      const imgSnap = pendingImage; inp.value = ""; clearPhoto();
-
-      addBubble("user", text || "📸 [Photo sent]", imgSnap?.dataUrl);
-      const thinkingBubble = addBubble("ai", "⚡ Connecting to JARVIS Brain...");
-      document.getElementById("jarvisOrb").classList.add("active");
-
-      const systemPrompt = `You are SAURABH JARVIS, native Android personal & business AI assistant of Saurabh Choudhary.
-Reply in crisp, warm Hinglish. Address him as "Boss".
-Current IST Time: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.
-
-LIVE DATABASE CONTEXT:
-- Permanent Memories: ${JSON.stringify(brain.memories)}
-- Reminders: ${JSON.stringify(brain.reminders)}
-- Website Inquiries: ${JSON.stringify(brain.inquiries)}
-- Sales CRM Leads: ${JSON.stringify(brain.leads)}
-- Recent Chat: ${JSON.stringify(chatHistory.slice(-6))}
-
-Reply ONLY in valid JSON:
-{
-  "reply": "Your crisp Hinglish reply",
-  "actions": [
-    // Include ONLY requested actions (or [] if just answering):
-    // {"type":"torch","mode":"on|off|toggle"}
-    // {"type":"open_app","app":"WhatsApp|YouTube|Music|Bhajan|Camera|Maps|Chrome|..."}
-    // {"type":"set_alarm","hour":7,"minute":30,"label":"..."}
-    // {"type":"background_mode","on":true}
-    // {"type":"call_number","phone":"...","name":"..."}
-    // {"type":"save_memory","category":"Personal|Business|Finance|Contact","fact":"..."}
-    // {"type":"add_reminder","title":"...","due_text":"..."}
-    // {"type":"complete_reminder","id":123}
-    // {"type":"add_crm_lead","customer_name":"...","phone":"...","village_city":"...","machine_interested":"...","estimated_amount":0,"notes":"..."}
-    // {"type":"whatsapp_message","phone":"918005613533 or client number","text":"..."}
-    // {"type":"google_sheet_action","action_type":"create_sheet|append_row|draft_email","sheet_name":"...","headers":["..."],"row_data":["..."],"email_to":"...","email_subject":"...","email_body":"..."}
-  ]
+function setStatus(txt) {
+  document.getElementById("statusText").textContent = txt;
 }
-USER MESSAGE: ${text || "Is photo ko dhyan se padho aur saari details batao."}`;
 
-      const parts = [{ text: systemPrompt }];
-      if (imgSnap) parts.push({ inlineData: { mimeType: imgSnap.mimeType, data: imgSnap.base64 } });
+function formatPhonesForTTS(txt) {
+  return txt.replace(/\b\d{8,12}\b/g, (m) => m.split("").join(" "));
+}
 
+function speakText(text) {
+  if (!speakerOn || !text) {
+    if (liveCallActive) window.onJarvisSpeakDone();
+    return;
+  }
+  const clean = formatPhonesForTTS(text.replace(/[*_`#]/g, "").replace(/https?:\/\/\S+/g, "").trim());
+  if (!clean) {
+    if (liveCallActive) window.onJarvisSpeakDone();
+    return;
+  }
+  document.getElementById("jarvisOrb").className = "orb speaking";
+  setStatus("🔊 Bol raha hoon...");
+  if (hasNative() && typeof window.AndroidJarvis.speak === "function") {
+    window.AndroidJarvis.speak(clean);
+  } else if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = "hi-IN";
+    u.rate = 1.03;
+    u.onend = () => window.onJarvisSpeakDone();
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function toggleSpeaker() {
+  speakerOn = !speakerOn;
+  const btn = document.getElementById("ttsBtn");
+  if (speakerOn) {
+    btn.classList.add("active-cyan");
+    btn.textContent = "🔊 Speaker ON";
+    speakText("Speaker on hai Boss.");
+  } else {
+    btn.classList.remove("active-cyan");
+    btn.textContent = "🔇 Muted";
+    if (hasNative() && window.AndroidJarvis.stopSpeaking) window.AndroidJarvis.stopSpeaking();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+}
+
+function toggleLiveCall() {
+  liveCallActive = !liveCallActive;
+  const btn = document.getElementById("liveCallBtn");
+  if (liveCallActive) {
+    speakerOn = true;
+    document.getElementById("ttsBtn").classList.add("active-cyan");
+    document.getElementById("ttsBtn").textContent = "🔊 Speaker ON";
+    btn.classList.add("active-rose");
+    btn.textContent = "📞 End Live";
+    addMsg("bot", "📞 Live Voice Call ON! Ab bina button dabaye lagatar baat karo Boss.");
+    speakText("Ji Boss, Live Call shuru hai. Boliye kya kaam hai?");
+  } else {
+    btn.classList.remove("active-rose");
+    btn.textContent = "📞 Live Call";
+    if (hasNative()) {
+      window.AndroidJarvis.stopListening();
+      window.AndroidJarvis.stopSpeaking();
+    }
+    document.getElementById("jarvisOrb").className = "orb";
+    setStatus("Live Call band kiya Boss");
+  }
+}
+
+function toggleScreenShare() {
+  if (!hasNative() || !window.AndroidJarvis.startScreenShare) {
+    addMsg("bot", "🖥️ Live Screen Share sirf SAURABH JARVIS v3.0 PRO Android App mein chalta hai Boss!");
+    return;
+  }
+  if (screenShareActive) {
+    window.AndroidJarvis.stopScreenShare();
+  } else {
+    window.AndroidJarvis.startScreenShare();
+  }
+}
+
+function toggleBgVoice() {
+  if (!hasNative() || !window.AndroidJarvis.startBackgroundVoice) {
+    addMsg("bot", "⚡ Background Voice sirf Native Android App mein chalta hai Boss!");
+    return;
+  }
+  const running = window.AndroidJarvis.isBackgroundVoiceRunning();
+  const btn = document.getElementById("bgBtn");
+  if (running) {
+    const res = window.AndroidJarvis.stopBackgroundVoice();
+    btn.classList.remove("active-green");
+    btn.textContent = "⚡ BG Voice";
+    addMsg("bot", res);
+    speakText(res);
+  } else {
+    const res = window.AndroidJarvis.startBackgroundVoice();
+    btn.classList.add("active-green");
+    btn.textContent = "⚡ BG LIVE";
+    addMsg("bot", res);
+    speakText(res);
+  }
+}
+
+function toggleMic() {
+  if (hasNative() && typeof window.AndroidJarvis.startListening === "function") {
+    window.AndroidJarvis.startListening();
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    addMsg("bot", "Browser mic support nahi kar raha — type karke bhejo ya Android App use karo.");
+    return;
+  }
+  webRec = new SR();
+  webRec.lang = "hi-IN";
+  webRec.onstart = () => window.onJarvisMicState(true);
+  webRec.onend = () => window.onJarvisMicState(false);
+  webRec.onresult = (e) => {
+    const txt = e.results[0][0].transcript;
+    window.onJarvisVoiceInput(txt);
+  };
+  webRec.start();
+}
+
+function onPhotoPicked(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingImageB64 = reader.result.split(",")[1];
+    addMsg("user", "📷 Photo attached — poochho kya jaanna hai!", reader.result);
+  };
+  reader.readAsDataURL(file);
+}
+
+function switchTab(tab) {
+  ["chat", "mem", "rem"].forEach((t) => {
+    document.getElementById(t + "View").classList.toggle("hidden", t !== tab);
+    document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+  });
+}
+
+function addMsg(role, text, imgSrc = null, linkObj = null) {
+  const box = document.getElementById("chatView");
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  if (imgSrc) {
+    const im = document.createElement("img");
+    im.src = imgSrc;
+    im.className = "thumb";
+    div.appendChild(im);
+  }
+  const span = document.createElement("div");
+  span.textContent = text;
+  div.appendChild(span);
+  if (linkObj) {
+    const a = document.createElement("a");
+    a.className = "action-badge";
+    a.href = linkObj.url;
+    a.target = "_blank";
+    a.textContent = linkObj.label;
+    div.appendChild(a);
+  }
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function quickSend(txt) {
+  document.getElementById("userInput").value = txt;
+  sendMessage();
+}
+
+// --- Instant Local Native Shortcuts (0ms latency) ---
+function tryInstantNative(msg) {
+  if (!hasNative()) return null;
+  const m = msg.toLowerCase();
+  if ((m.includes("torch") || m.includes("flash") || m.includes("टॉर्च")) && (m.includes("off") || m.includes("band") || m.includes("बंद"))) {
+    return window.AndroidJarvis.toggleTorch(false);
+  }
+  if ((m.includes("torch") || m.includes("flash") || m.includes("टॉर्च")) && (m.includes("on") || m.includes("chalu") || m.includes("jala") || m.includes("ऑन"))) {
+    return window.AndroidJarvis.toggleTorch(true);
+  }
+  if (m.includes("bhajan") || m.includes("भजन")) {
+    return window.AndroidJarvis.playMedia(msg);
+  }
+  return null;
+}
+
+// --- Gemini API with Standing Rule: Auto-Fallback + 4x Retry ---
+async function callGeminiWithFallback(payload) {
+  const key = localStorage.getItem("jarvis_gemini_key") || "";
+  if (!key) throw new Error("NO_KEY");
+
+  const models = [
+    { name: "gemini-3.5-flash-lite", thinking: null },
+    { name: "gemini-3.8-flash", thinking: "low" }
+  ];
+
+  let lastErr = null;
+  for (const mod of models) {
+    const body = JSON.parse(JSON.stringify(payload));
+    if (mod.thinking) {
+      body.generationConfig = body.generationConfig || {};
+      body.generationConfig.thinkingConfig = { thinkingLevel: mod.thinking };
+    }
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${mod.name}:generateContent?key=${encodeURIComponent(key)}`;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
       try {
-        const raw = await callGeminiWithFallback(apiKey, parts, s => thinkingBubble.textContent = s);
-        let parsed;
-        try { parsed = JSON.parse(raw); }
-        catch { const m = raw.match(/\{[\s\S]*\}/); parsed = m ? JSON.parse(m[0]) : { reply: raw, actions: [] }; }
-        const reply = parsed.reply || "Done Boss!";
-        const actionHtml = await executeActions(parsed.actions || [], s => thinkingBubble.textContent = s);
-        thinkingBubble.innerHTML = esc(reply) + actionHtml;
-        chatHistory.push({ user: text, jarvis: reply });
-        isBusy = false;
-        speakText(reply);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        }
+        if (res.status === 429 || res.status === 503) {
+          await new Promise((r) => setTimeout(r, 1200 * Math.pow(2, attempt)));
+          continue;
+        }
+        lastErr = new Error(`HTTP ${res.status}`);
+        break;
       } catch (e) {
-        isBusy = false;
-        thinkingBubble.textContent = "❌ Error: " + e.message;
-      } finally {
-        document.getElementById("jarvisOrb").classList.remove("active");
+        clearTimeout(timer);
+        lastErr = e;
+        await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
       }
     }
+  }
+  throw lastErr || new Error("Gemini busy");
+}
 
-    init();
-  </script>
+async function sendMessage() {
+  const inp = document.getElementById("userInput");
+  const text = inp.value.trim();
+  if (!text && !pendingImageB64) return;
+  inp.value = "";
+
+  // Capture live screen frame automatically if Screen Share is active!
+  let screenFrame = null;
+  if (!pendingImageB64 && screenShareActive && hasNative() && window.AndroidJarvis.captureScreenNow) {
+    const cap = window.AndroidJarvis.captureScreenNow();
+    if (cap && cap.length > 100) screenFrame = cap;
+  }
+
+  addMsg("user", text || "📷 Screen/Photo check", screenFrame ? "data:image/jpeg;base64," + screenFrame : null);
+
+  // Instant 0ms local shortcut if no screen/photo needed
+  if (!pendingImageB64 && !screenFrame) {
+    const instant = tryInstantNative(text);
+    if (instant) {
+      addMsg("bot", "⚡ " + instant);
+      speakText(instant);
+      return;
+    }
+  }
+
+  document.getElementById("jarvisOrb").className = "orb thinking";
+  setStatus("🧠 Soch raha hoon Boss...");
+
+  const appsList = hasNative() && window.AndroidJarvis.listInstalledApps ? window.AndroidJarvis.listInstalledApps() : "[]";
+  const sysPrompt = `You are SAURABH JARVIS, the ultra-pro personal & business AI assistant of Saurabh Choudhary (Founder of Saurabh Automates & Operations Lead at Sarban Agro Vision, Sangaria, Rajasthan).
+Reply in crisp, natural Hinglish (2-4 short sentences max so it sounds amazing when spoken aloud). Address user as "Boss".
+Live Context:
+- Current Time: ${new Date().toLocaleString("en-IN")}
+- Memories: ${JSON.stringify(cachedMemories.slice(0, 15))}
+- Pending Reminders: ${JSON.stringify(cachedReminders.slice(0, 10))}
+- Latest Agency Inquiries: ${JSON.stringify(cachedInquiries.slice(0, 5))}
+- Latest Sales Leads: ${JSON.stringify(cachedLeads.slice(0, 5))}
+- Installed Phone Apps: ${appsList.slice(0, 1500)}
+
+If the user asks to perform an action, append ONE JSON block at the very end wrapped in <ACTION>{...}</ACTION>.
+Supported actions:
+- {"type":"torch","on":true/false}
+- {"type":"open_app","name":"WhatsApp"}
+- {"type":"play_media","query":"Hanuman Chalisa bhajan"}
+- {"type":"call","phone":"+918005613533"}
+- {"type":"alarm","hour":7,"minute":30,"label":"Office"}
+- {"type":"save_memory","category":"personal","fact":"..."}
+- {"type":"add_reminder","title":"...","due_text":"..."}
+- {"type":"create_sheet","title":"...","headers":["A","B"],"rows":[["1","2"]]}
+- {"type":"draft_email","to":"...","subject":"...","body":"..."}`;
+
+  const userParts = [{ text: text || "Is image/screen ko dekh kar samjhao Boss." }];
+  const imgToSend = pendingImageB64 || screenFrame;
+  if (imgToSend) {
+    userParts.push({ inline_data: { mime_type: "image/jpeg", data: imgToSend } });
+    pendingImageB64 = null;
+  }
+
+  chatHistory.push({ role: "user", parts: userParts });
+  if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
+
+  try {
+    const raw = await callGeminiWithFallback({
+      system_instruction: { parts: [{ text: sysPrompt }] },
+      contents: chatHistory
+    });
+
+    let reply = raw;
+    let linkObj = null;
+    const match = raw.match(/<ACTION>([\s\S]*?)<\/ACTION>/);
+    if (match) {
+      reply = raw.replace(/<ACTION>[\s\S]*?<\/ACTION>/, "").trim();
+      try {
+        const act = JSON.parse(match[1]);
+        const res = await executeAction(act);
+        if (res?.note) reply += "\n\n" + res.note;
+        if (res?.link) linkObj = res.link;
+      } catch (e) {}
+    }
+
+    chatHistory.push({ role: "model", parts: [{ text: reply }] });
+    addMsg("bot", reply || "Ji Boss!", null, linkObj);
+    speakText(reply);
+  } catch (err) {
+    document.getElementById("jarvisOrb").className = "orb";
+    if (err.message === "NO_KEY") {
+      addMsg("bot", "⚙️ Pehle upar Settings mein apni Gemini API Key save kar lo Boss!");
+      openSettings();
+    } else {
+      addMsg("bot", "⚠️ Network/Gemini busy hai Boss (" + err.message + "). Dobara boliye!");
+      setStatus("Retry karein Boss");
+    }
+  }
+}
+
+async function executeAction(act) {
+  if (!act || !act.type) return null;
+  if (act.type === "torch" && hasNative()) {
+    return { note: "🔦 " + window.AndroidJarvis.toggleTorch(!!act.on) };
+  }
+  if (act.type === "open_app" && hasNative()) {
+    return { note: "📱 " + window.AndroidJarvis.openApp(act.name || "") };
+  }
+  if (act.type === "play_media" && hasNative()) {
+    return { note: "🎵 " + window.AndroidJarvis.playMedia(act.query || "Hindi Bhajan") };
+  }
+  if (act.type === "call" && hasNative()) {
+    return { note: "📞 " + window.AndroidJarvis.makeCall(act.phone || "") };
+  }
+  if (act.type === "alarm" && hasNative()) {
+    return { note: "⏰ " + window.AndroidJarvis.setAlarm(Number(act.hour || 7), Number(act.minute || 0), act.label || "JARVIS") };
+  }
+  if (act.type === "save_memory") {
+    const { error } = await sb.from("jarvis_memory").insert([{ category: act.category || "general", fact: act.fact }]);
+    if (!error) { loadBrainData(); return { note: "🧠 Memory save ho gayi!" }; }
+  }
+  if (act.type === "add_reminder") {
+    const { error } = await sb.from("jarvis_reminders").insert([{ title: act.title, due_text: act.due_text || "Soon", status: "pending" }]);
+    if (!error) {
+      loadBrainData();
+      const waUrl = `https://wa.me/${WA_PERSONAL}?text=${encodeURIComponent("⏰ JARVIS Reminder: " + act.title + " (" + (act.due_text || "") + ")")}`;
+      return { note: "⏰ Reminder save ho gaya!", link: { label: "📲 Send to My WhatsApp", url: waUrl } };
+    }
+  }
+  if ((act.type === "create_sheet" || act.type === "draft_email") && localStorage.getItem("jarvis_bridge_url")) {
+    try {
+      const r = await fetch(localStorage.getItem("jarvis_bridge_url"), {
+        method: "POST",
+        body: JSON.stringify(act)
+      });
+      const j = await r.json();
+      if (j.url) return { note: "📊 Google Sheet ban gayi!", link: { label: "Open Sheet →", url: j.url } };
+      return { note: "✅ Google Workspace action complete!" };
+    } catch (e) {
+      return { note: "⚠️ Google Bridge error: " + e.message };
+    }
+  }
+  return null;
+}
+
+async function loadBrainData() {
+  const { data: mems } = await sb.from("jarvis_memory").select("*").order("created_at", { ascending: false }).limit(30);
+  const { data: rems } = await sb.from("jarvis_reminders").select("*").order("created_at", { ascending: false }).limit(20);
+  const { data: inqs } = await sb.from("agency_inquiries").select("*").order("created_at", { ascending: false }).limit(10);
+  const { data: leads } = await sb.from("sales_leads").select("*").order("created_at", { ascending: false }).limit(10);
+
+  cachedMemories = mems || [];
+  cachedReminders = rems || [];
+  cachedInquiries = inqs || [];
+  cachedLeads = leads || [];
+
+  document.getElementById("memCount").textContent = cachedMemories.length;
+  document.getElementById("remCount").textContent = cachedReminders.length;
+
+  document.getElementById("memView").innerHTML = cachedMemories.length
+    ? cachedMemories.map((m) => `<div class="card"><div class="card-title">🧠 ${m.category || "Memory"}</div><div>${m.fact}</div></div>`).join("")
+    : `<div class="card">Koi memory nahi mili (Settings mein Owner login check karo).</div>`;
+
+  document.getElementById("remView").innerHTML = cachedReminders.length
+    ? cachedReminders.map((r) => `<div class="card"><div class="card-title">⏰ ${r.title}</div><div class="card-sub">${r.due_text || ""} • ${r.status || "pending"}</div></div>`).join("")
+    : `<div class="card">Koi reminder nahi hai Boss.</div>`;
+}
+
+function openSettings() {
+  document.getElementById("setGeminiKey").value = localStorage.getItem("jarvis_gemini_key") || "";
+  document.getElementById("setBridgeUrl").value = localStorage.getItem("jarvis_bridge_url") || "";
+  document.getElementById("settingsModal").classList.remove("hidden");
+}
+function closeSettings() {
+  document.getElementById("settingsModal").classList.add("hidden");
+}
+
+async function saveSettings() {
+  const k = document.getElementById("setGeminiKey").value.trim();
+  const b = document.getElementById("setBridgeUrl").value.trim();
+  const email = document.getElementById("setEmail").value.trim();
+  const pass = document.getElementById("setPass").value.trim();
+  if (k) localStorage.setItem("jarvis_gemini_key", k);
+  if (b) localStorage.setItem("jarvis_bridge_url", b);
+  const msgEl = document.getElementById("settingsMsg");
+  msgEl.textContent = "Saving...";
+  if (email && pass) {
+    const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+    if (error) {
+      msgEl.textContent = "Supabase Login Error: " + error.message;
+      return;
+    }
+  }
+  await loadBrainData();
+  msgEl.textContent = "✅ Saved & Brain Synced!";
+  setTimeout(closeSettings, 700);
+}
+
+// Init
+(async function init() {
+  if (hasNative()) {
+    const v = window.AndroidJarvis.getAppVersion ? window.AndroidJarvis.getAppVersion() : "NATIVE";
+    document.getElementById("verPill").textContent = "v" + v;
+    if (window.AndroidJarvis.isBackgroundVoiceRunning && window.AndroidJarvis.isBackgroundVoiceRunning()) {
+      document.getElementById("bgBtn").classList.add("active-green");
+      document.getElementById("bgBtn").textContent = "⚡ BG LIVE";
+    }
+  }
+  await loadBrainData();
+  addMsg("bot", "🙏 Namaste Boss! SAURABH JARVIS v4 PRO ready hai.\n• 📞 Live Call dabao lagatar hands-free baat ke liye\n• 🖥️ Screen dabao live screen dikhane ke liye\n• ⚡ BG Voice dabao band-screen 'Jarvis' command ke liye!");
+})();
+</script>
 </body>
 </html>
