@@ -4,15 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Saurabh Automates — AI Business Automation & Custom Apps</title>
-  <meta name="description" content="Custom Mobile Web Apps, Official WhatsApp AI Bots, Bulk Bill OCR, and Live Boss Dashboards built by Saurabh Choudhary." />
+  <meta name="description" content="Official WhatsApp Cloud API Bots, Sub-200ms Mobile CRM Apps (Supabase + PWA), Bulk Bill OCR, and Live Boss Dashboards by Saurabh Choudhary." />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #070b14;
       --panel: #111827;
-      --panel2: #1f2937;
       --accent: #22c55e;
-      --accent-dark: #16a34a;
-      --gold: #f59e0b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #243044;
@@ -20,10 +18,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--text); line-height: 1.55; }
 
-    /* NAV */
     nav {
       position: sticky; top: 0; z-index: 40; backdrop-filter: blur(12px);
-      background: rgba(7,11,20,0.85); border-bottom: 1px solid var(--border);
+      background: rgba(7,11,20,0.88); border-bottom: 1px solid var(--border);
       padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
     .logo { font-size: 19px; font-weight: 900; letter-spacing: -0.3px; }
@@ -33,15 +30,14 @@
     .nav-links a:hover { color: #fff; }
     .btn-cta {
       background: var(--accent); color: #052e16 !important; padding: 9px 16px; border-radius: 10px;
-      font-weight: 800 !important; font-size: 13px !important; text-decoration: none; display: inline-block;
+      font-weight: 800 !important; font-size: 13px !important; text-decoration: none; display: inline-block; border: none; cursor: pointer;
     }
     .btn-cta:hover { background: #4ade80; }
 
     .wrap { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
 
-    /* HERO */
     .hero {
-      padding: 72px 0 52px; text-align: center;
+      padding: 72px 0 46px; text-align: center;
       background: radial-gradient(circle at top, rgba(34,197,94,0.16), transparent 60%);
     }
     .eyebrow {
@@ -56,20 +52,22 @@
     .btn-lg { padding: 14px 24px; border-radius: 12px; font-weight: 800; font-size: 15px; text-decoration: none; }
     .btn-outline { border: 1px solid var(--border); color: #fff; background: var(--panel); }
 
-    /* METRICS */
-    .metrics {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 24px 0 54px;
-    }
-    .m-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center;
-    }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 24px 0 28px; }
+    .m-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; text-align: center; }
     .m-card .num { font-size: 28px; font-weight: 900; color: var(--accent); }
     .m-card .lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
-    /* SECTIONS */
-    section { padding: 48px 0; }
+    .stack-bar {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      padding: 16px; background: rgba(17,24,39,0.7); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 36px;
+    }
+    .stack-pill {
+      background: #1e293b; color: #e2e8f0; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+
+    section { padding: 46px 0; }
     .sec-title { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
-    .sec-sub { color: var(--muted); font-size: 15px; margin-bottom: 26px; }
+    .sec-sub { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
 
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
     .card {
@@ -82,11 +80,11 @@
     .tag { background: #1e293b; color: #cbd5e1; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
     .video-slot {
       display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
-      color: #86efac; text-decoration: none; background: rgba(34,197,94,0.12); padding: 7px 12px; border-radius: 8px;
-      width: fit-content;
+      color: #86efac; text-decoration: none; background: rgba(34,197,94,0.12); padding: 7px 12px; border-radius: 8px; width: fit-content;
     }
 
-    /* INTERACTIVE DEMO BOT */
+    .step-num { font-size: 13px; font-weight: 900; color: var(--accent); letter-spacing: 1px; margin-bottom: 6px; }
+
     .bot-box {
       background: linear-gradient(135deg, #0f172a 0%, #14532d 100%);
       border: 1px solid rgba(34,197,94,0.35); border-radius: 20px; padding: 24px;
@@ -102,7 +100,6 @@
       padding: 16px; font-size: 14px; color: #e2e8f0; min-height: 76px;
     }
 
-    /* PRICING */
     .price-card { position: relative; }
     .price-card.pop { border-color: var(--accent); box-shadow: 0 0 30px rgba(34,197,94,0.15); }
     .pop-badge {
@@ -113,10 +110,47 @@
     .price small { font-size: 13px; color: var(--muted); font-weight: 600; }
     .plist { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 12px 0 18px; font-size: 14px; color: #cbd5e1; }
 
-    /* FOOTER */
-    footer {
-      border-top: 1px solid var(--border); padding: 36px 0 50px; text-align: center; color: var(--muted); font-size: 14px;
+    /* INQUIRY FORM */
+    .form-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 26px;
+      max-width: 720px; margin: 0 auto;
     }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #070b14; color: #fff; font-size: 14px; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .form-status {
+      margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 13px; display: none;
+    }
+    .form-ok { background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #bbf7d0; }
+    .form-err { background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fecaca; }
+
+    /* FAQ */
+    details {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px 18px; margin-bottom: 10px;
+    }
+    summary { font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+    summary::after { content: '+'; color: var(--accent); font-size: 18px; }
+    details[open] summary::after { content: '−'; }
+    details p { margin-top: 10px; font-size: 14px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0 80px; text-align: center; color: var(--muted); font-size: 14px;
+    }
+
+    /* FLOATING WHATSAPP */
+    .wa-float {
+      position: fixed; bottom: 20px; right: 20px; z-index: 60;
+      background: #22c55e; color: #052e16; font-weight: 900; text-decoration: none;
+      padding: 12px 18px; border-radius: 999px; box-shadow: 0 10px 25px rgba(34,197,94,0.35);
+      font-size: 14px; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .wa-float:hover { background: #4ade80; }
   </style>
 </head>
 <body>
@@ -124,25 +158,24 @@
     <div class="logo">⚡ Saurabh<span>Automates</span></div>
     <div class="nav-links">
       <a href="#work">Case Studies</a>
-      <a href="#demo">Live Bot</a>
+      <a href="#process">How We Work</a>
       <a href="#pricing">Packages</a>
-      <a class="btn-cta" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20I%20want%20to%20automate%20my%20business%20workflow.">💬 Free Demo</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn-cta" href="#contact">💬 Book Free Demo</a>
     </div>
   </nav>
 
   <div class="wrap">
-    <!-- HERO -->
     <div class="hero">
       <div class="eyebrow">🚀 AI Automation & Custom Business Systems Architect</div>
       <h1>Turn Manual Paperwork & Slow Spreadsheets Into <span>24×7 AI Systems</span></h1>
       <p>I help Manufacturing Plants, Machinery Dealers, and Growing SMEs save 20+ hours/week with Official WhatsApp Cloud API Bots, Sub-200ms Mobile Web Apps, Bulk Bill OCR, and Live Boss Dashboards.</p>
       <div class="hero-btns">
-        <a class="btn-cta btn-lg" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Let's%20discuss%20an%20AI%20automation%20project%20for%20my%20business.">💬 Book Free 15-Min Call</a>
+        <a class="btn-cta btn-lg" href="#contact">💬 Book Free 15-Min Call</a>
         <a class="btn-lg btn-outline" href="#work">📂 See Live Systems</a>
       </div>
     </div>
 
-    <!-- PROOF STRIP -->
     <div class="metrics">
       <div class="m-card"><div class="num">145 ms</div><div class="lbl">Custom Cloud App Speed</div></div>
       <div class="m-card"><div class="num">700+</div><div class="lbl">Handwritten Slips OCR Ready</div></div>
@@ -150,10 +183,19 @@
       <div class="m-card"><div class="num">₹0/mo</div><div class="lbl">Free-Tier Cloud Hosting Stack</div></div>
     </div>
 
-    <!-- CASE STUDIES -->
+    <div class="stack-bar">
+      <span class="stack-pill">💬 Meta WhatsApp Cloud API</span>
+      <span class="stack-pill">⚡ Supabase PostgreSQL</span>
+      <span class="stack-pill">🧠 Gemini Vision & Voice AI</span>
+      <span class="stack-pill">🔁 Self-Hosted n8n</span>
+      <span class="stack-pill">☁️ Cloudflare Pages</span>
+      <span class="stack-pill">📊 Google Data Studio BI</span>
+    </div>
+
+    <!-- CASE STUDIES (Tip: Replace href with YouTube demo URL anytime!) -->
     <section id="work">
       <h2 class="sec-title">Built & Proven Systems</h2>
-      <p class="sec-sub">Real-world production systems built for manufacturing & sales teams (Demo video links ready to plug in).</p>
+      <p class="sec-sub">Real-world production systems built for manufacturing & sales teams.</p>
       <div class="grid-3">
         <div class="card">
           <div>
@@ -161,7 +203,7 @@
             <p>24×7 automated customer replies in Hindi/English, voice replies, instant product catalog PDF delivery, and staff role-based control.</p>
             <div class="tags"><span class="tag">Meta Cloud API</span><span class="tag">Gemini AI</span><span class="tag">Auto-PDF</span></div>
           </div>
-          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20WhatsApp%20AI%20Bot%20demo%20video.">🎬 Request 60-Sec Demo</a>
+          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20WhatsApp%20AI%20Bot%20demo%20video.">🎬 Watch / Request 60-Sec Demo</a>
         </div>
 
         <div class="card">
@@ -170,7 +212,7 @@
             <p>Custom mobile PWA backed by Mumbai PostgreSQL (Supabase) with Staff Login, Owner vs Salesman RBAC/RLS security, and 1-tap Call/WhatsApp.</p>
             <div class="tags"><span class="tag">Supabase</span><span class="tag">RBAC + RLS</span><span class="tag">PWA</span></div>
           </div>
-          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20Mobile%20Sales%20CRM%20demo.">🎬 Request 60-Sec Demo</a>
+          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20Mobile%20Sales%20CRM%20demo.">🎬 Watch / Request 60-Sec Demo</a>
         </div>
 
         <div class="card">
@@ -179,7 +221,7 @@
             <p>Converts hundreds of handwritten estimate/invoice photos from Google Drive into clean Excel/Sheets with anti-duplicate guards & WhatsApp alerts.</p>
             <div class="tags"><span class="tag">Gemini Vision</span><span class="tag">Auto-Batch</span><span class="tag">WhatsApp Alerts</span></div>
           </div>
-          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20Bulk%20Bill%20OCR%20demo.">🎬 Request 60-Sec Demo</a>
+          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20Bulk%20Bill%20OCR%20demo.">🎬 Watch / Request 60-Sec Demo</a>
         </div>
 
         <div class="card">
@@ -188,7 +230,7 @@
             <p>Voice assistant that reads ONLY your verified company knowledge base (0% fake prices) and sends instant post-call CRM summaries on WhatsApp.</p>
             <div class="tags"><span class="tag">Voice AI</span><span class="tag">Supabase RAG</span><span class="tag">Zero Hallucination</span></div>
           </div>
-          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20AI%20Voice%20Agent%20demo.">🎬 Request 60-Sec Demo</a>
+          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20AI%20Voice%20Agent%20demo.">🎬 Watch / Request 60-Sec Demo</a>
         </div>
 
         <div class="card">
@@ -197,7 +239,7 @@
             <p>Syncs FB/Instagram Lead Ads to CRM in 5 seconds, auto-DMs Reel commenters asking for price/catalog, and tracks live CPL & ROAS.</p>
             <div class="tags"><span class="tag">Meta Marketing API</span><span class="tag">IG Auto-DM</span><span class="tag">ROAS Tracker</span></div>
           </div>
-          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20Instagram%20and%20Lead%20Ads%20demo.">🎬 Request 60-Sec Demo</a>
+          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20Instagram%20and%20Lead%20Ads%20demo.">🎬 Watch / Request 60-Sec Demo</a>
         </div>
 
         <div class="card">
@@ -206,16 +248,45 @@
             <p>Automated staff attendance, advance recovery passbooks, branded PDF salary slips, and live Google Data Studio owner dashboards.</p>
             <div class="tags"><span class="tag">AppSheet</span><span class="tag">Data Studio BI</span><span class="tag">PDF Engine</span></div>
           </div>
-          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20Payroll%20and%20Boss%20Dashboard%20demo.">🎬 Request 60-Sec Demo</a>
+          <a class="video-slot" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20Please%20share%20the%20Payroll%20and%20Boss%20Dashboard%20demo.">🎬 Watch / Request 60-Sec Demo</a>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE DEMO ASSISTANT -->
+    <!-- HOW WE WORK -->
+    <section id="process">
+      <h2 class="sec-title">How We Work (3 Simple Steps)</h2>
+      <p class="sec-sub">Zero technical headache for you — we handle architecture, testing, and staff training.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div>
+            <div class="step-num">STEP 01</div>
+            <h3>Free 15-Min Workflow Audit</h3>
+            <p>You show us your current registers, spreadsheets, or WhatsApp bottlenecks. We map out the exact automation plan & fixed price.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <div class="step-num">STEP 02</div>
+            <h3>3–10 Day Rapid Build</h3>
+            <p>We build your custom app, AI bot, or OCR pipeline on your own cloud accounts so you see live progress every 48 hours.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <div class="step-num">STEP 03</div>
+            <h3>100% Ownership & Training</h3>
+            <p>You own 100% of your code, database, and accounts — zero monthly agency lock-in. Includes Hindi/English staff walkthrough.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DEMO -->
     <section id="demo">
       <div class="bot-box">
-        <h2 class="sec-title">🤖 Try Interactive Assistant (Instant Demo)</h2>
-        <p style="color:#bbf7d0;font-size:14px;">Tap any question below to see how fast an automated assistant answers client queries:</p>
+        <h2 class="sec-title">🤖 Try Interactive Assistant</h2>
+        <p style="color:#bbf7d0;font-size:14px;">Tap any question below for an instant response:</p>
         <div class="bot-chips">
           <button class="chip" onclick="botReply('wa')">💬 How does the WhatsApp Bot work?</button>
           <button class="chip" onclick="botReply('ocr')">📄 Can you digitize handwritten bills?</button>
@@ -244,7 +315,7 @@
               <li>✅ Delivery in 3–5 Days</li>
             </ul>
           </div>
-          <a class="btn-cta" style="text-align:center;" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20I'm%20interested%20in%20the%20Starter%20Automation%20Package.">Get Started</a>
+          <a class="btn-cta" style="text-align:center;" href="#contact">Get Started</a>
         </div>
 
         <div class="card price-card pop">
@@ -259,7 +330,7 @@
               <li>✅ Delivery in 7–10 Days + 30 Days Support</li>
             </ul>
           </div>
-          <a class="btn-cta" style="text-align:center;" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20I'm%20interested%20in%20the%20Growth%20AI%20Suite.">Book Free Demo</a>
+          <a class="btn-cta" style="text-align:center;" href="#contact">Book Free Demo</a>
         </div>
 
         <div class="card price-card">
@@ -273,9 +344,89 @@
               <li>✅ Self-Hosted n8n + Dedicated Training</li>
             </ul>
           </div>
-          <a class="btn-cta" style="text-align:center;" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20I%20want%20to%20discuss%20an%20Enterprise%20Full-Stack%20system.">Talk to Saurabh</a>
+          <a class="btn-cta" style="text-align:center;" href="#contact">Talk to Saurabh</a>
         </div>
       </div>
+    </section>
+
+    <!-- LIVE PROJECT INQUIRY FORM (CONNECTED TO SUPABASE) -->
+    <section id="contact">
+      <div class="form-box">
+        <h2 class="sec-title" style="text-align:center;">💬 Book Your Free 15-Min Demo</h2>
+        <p class="sec-sub" style="text-align:center;">Fill this quick form — your request goes straight into my live CRM and I'll reply on WhatsApp within 2 hours.</p>
+        <form id="inquiryForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>Your Name *</label>
+              <input type="text" id="cName" required placeholder="e.g. Rajesh Sharma" />
+            </div>
+            <div class="field">
+              <label>WhatsApp Number *</label>
+              <input type="tel" id="cPhone" required placeholder="e.g. +91 98765 43210" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Business Type</label>
+              <select id="cBiz">
+                <option>Manufacturing / Factory</option>
+                <option>Machinery / Tractor Dealer</option>
+                <option>Wholesale / Distribution</option>
+                <option>Retail / Showroom</option>
+                <option>Agency / Service Business</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>What Do You Want to Automate?</label>
+              <select id="cService">
+                <option>WhatsApp AI Bot + Auto-Catalog</option>
+                <option>Custom Mobile Sales CRM App</option>
+                <option>Bulk Handwritten Bill / Estimate OCR</option>
+                <option>Instagram / Meta Lead Ads Automation</option>
+                <option>Full Business AI Suite</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Estimated Budget</label>
+            <select id="cBudget">
+              <option>₹15,000 – ₹25,000 ($199 – $300)</option>
+              <option>₹25,000 – ₹50,000 ($300 – $600)</option>
+              <option>₹50,000+ ($600+)</option>
+              <option>Not sure yet — need advice</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Brief Requirement</label>
+            <textarea id="cMsg" rows="3" placeholder="Tell me what manual work is wasting your team's time..."></textarea>
+          </div>
+          <button type="submit" id="submitBtn" class="btn-cta" style="width:100%;padding:14px;font-size:15px;">🚀 Request Free Demo</button>
+          <div id="formStatus" class="form-status"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <h2 class="sec-title">Frequently Asked Questions</h2>
+      <p class="sec-sub">Clear answers before we start working together.</p>
+      <details>
+        <summary>Will I have to pay heavy monthly SaaS fees?</summary>
+        <p>No! We architect your systems on official free-tier platforms (Cloudflare Pages, Supabase, Google Workspace, self-hosted n8n) so your ongoing hosting cost is ₹0/month for most SMEs — you only pay for your own domain or official Meta/AI usage if you scale high.</p>
+      </details>
+      <details>
+        <summary>Do I get 100% ownership of the code and database?</summary>
+        <p>Yes, 100%. Everything is deployed under your own GitHub, Supabase, Google, and Meta accounts. You are never locked into any agency.</p>
+      </details>
+      <details>
+        <summary>Is my business and customer data secure?</summary>
+        <p>Yes. We implement bank-grade Row Level Security (RLS) and Role-Based Access Control (RBAC) inside PostgreSQL so staff can only view/edit what you authorize, and nobody can bulk-delete records.</p>
+      </details>
+      <details>
+        <summary>Do you work with both Indian and International clients?</summary>
+        <p>Yes! We serve manufacturing plants and dealers across India (Hindi, Punjabi, English support) as well as international clients via Upwork, Fiverr, and direct wire/UPI.</p>
+      </details>
     </section>
   </div>
 
@@ -287,7 +438,13 @@
     </div>
   </footer>
 
+  <a class="wa-float" target="_blank" href="https://wa.me/919001924888?text=Hi%20Saurabh!%20I%20visited%20your%20Saurabh%20Automates%20website%20and%20want%20to%20discuss%20a%20project.">💬 WhatsApp Me</a>
+
   <script>
+    const SUPABASE_URL = 'https://vhcbryavlfkdatywwltk.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_aoWqtArIolTQdfNgR-KfLw_Pxq01Hx_';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     function botReply(type) {
       const answers = {
         wa: '💬 <b>Official Meta WhatsApp Cloud API Bot:</b> Connects directly to your verified business number (zero ban risk). Replies 24×7 in Hindi/English, sends branded product PDF catalogs, and logs every inquiry into your CRM automatically.',
@@ -297,6 +454,43 @@
       };
       document.getElementById('botOut').innerHTML = answers[type];
     }
+
+    document.getElementById('inquiryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const box = document.getElementById('formStatus');
+      btn.textContent = 'Sending...';
+      btn.disabled = true;
+      box.style.display = 'none';
+
+      const payload = {
+        client_name: document.getElementById('cName').value.trim(),
+        whatsapp_phone: document.getElementById('cPhone').value.trim(),
+        business_type: document.getElementById('cBiz').value,
+        service_needed: document.getElementById('cService').value,
+        budget_range: document.getElementById('cBudget').value,
+        message: document.getElementById('cMsg').value.trim()
+      };
+
+      const { error } = await db.from('agency_inquiries').insert([payload]);
+      btn.textContent = '🚀 Request Free Demo';
+      btn.disabled = false;
+
+      if (error) {
+        box.className = 'form-status form-err';
+        box.textContent = '❌ Error: ' + error.message;
+        box.style.display = 'block';
+        return;
+      }
+
+      const waText = encodeURIComponent(
+        `Hi Saurabh! I just submitted an inquiry on Saurabh Automates.\nName: ${payload.client_name}\nBusiness: ${payload.business_type}\nNeed: ${payload.service_needed}\nBudget: ${payload.budget_range}`
+      );
+      box.className = 'form-status form-ok';
+      box.innerHTML = `✅ <b>Thank you ${payload.client_name}!</b> Your inquiry is saved in my CRM. <a target="_blank" style="color:#4ade80;font-weight:800;" href="https://wa.me/919001924888?text=${waText}">Tap here to message me directly on WhatsApp →</a>`;
+      box.style.display = 'block';
+      document.getElementById('inquiryForm').reset();
+    });
   </script>
 </body>
 </html>
