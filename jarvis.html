@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JARVIS — Saurabh Personal AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #040814;
+      --panel: #0b1326;
+      --card: #111c36;
+      --border: #1e2e52;
+      --cyan: #22d3ee;
+      --green: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top HUD */
+    .hud {
+      background: rgba(11, 19, 38, 0.95); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .orb {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #67e8f9, #0284c7 60%, #0f172a);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.6);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .orb.active {
+      animation: pulse 1s infinite;
+      background: radial-gradient(circle at 35% 35%, #86efac, #16a34a 60%, #052e16);
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.9);
+    }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+    .title { font-weight: 800; font-size: 1rem; letter-spacing: 0.5px; }
+    .title span { color: var(--cyan); }
+    .sub { font-size: 0.72rem; color: var(--green); }
+    .hud-btns { display: flex; gap: 6px; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 10px; border-radius: 10px; font-size: 0.82rem; cursor: pointer; font-weight: 600;
+    }
+    .icon-btn.on { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Nav Tabs */
+    .tabs {
+      display: flex; background: var(--panel); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .tab {
+      flex: 1; padding: 10px 6px; text-align: center; font-size: 0.82rem; font-weight: 700;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(34, 211, 238, 0.06); }
+
+    /* Login */
+    .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+    .login-card {
+      width: 100%; max-width: 390px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .login-card h2 { font-size: 1.3rem; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 10px 0 5px; }
+    input, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: #060d1f; color: var(--text); font-size: 0.92rem; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--cyan); }
+    .btn-main {
+      width: 100%; padding: 12px; border-radius: 10px; border: none; margin-top: 16px;
+      background: linear-gradient(135deg, #22d3ee, #22c55e); color: #04131c;
+      font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+    .err { color: #f87171; font-size: 0.82rem; margin-top: 10px; }
+
+    /* Main Views */
+    .view { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .hidden { display: none !important; }
+
+    /* Quick Chips */
+    .chips {
+      display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; flex-shrink: 0;
+      border-bottom: 1px solid rgba(30,46,82,0.5);
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; background: var(--card); border: 1px solid var(--border);
+      color: #cbd5e1; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Chat Area */
+    .chat { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 88%; padding: 12px 14px; border-radius: 14px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; border-bottom-right-radius: 4px; }
+    .msg.ai { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg img { max-width: 220px; border-radius: 10px; display: block; margin-bottom: 8px; border: 1px solid var(--border); }
+    .action-badge {
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 0.8rem;
+      background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .action-btn {
+      background: var(--green); color: #052e16; text-decoration: none; font-weight: 700;
+      padding: 5px 10px; border-radius: 7px; font-size: 0.78rem;
+    }
+
+    /* Composer */
+    .img-preview {
+      padding: 8px 14px; background: var(--panel); border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--cyan);
+    }
+    .img-preview img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
+    .composer {
+      background: var(--panel); border-top: 1px solid var(--border);
+      padding: 10px 12px; display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .composer input[type="text"] { flex: 1; padding: 11px 14px; border-radius: 999px; }
+    .circle-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 1.1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .circle-btn.mic.listening { background: #ef4444; border-color: #f87171; animation: pulse 0.9s infinite; }
+    .circle-btn.send { background: linear-gradient(135deg, #22d3ee, #22c55e); color: #04131c; border: none; font-weight: 900; }
+
+    /* List Views (Memory & Reminders) */
+    .list-wrap { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .item-tag { display: inline-block; font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; background: rgba(34,211,238,0.14); color: var(--cyan); margin-bottom: 6px; font-weight: 700; }
+    .item-text { font-size: 0.9rem; line-height: 1.45; }
+    .item-meta { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .mini-btn { background: #1e293b; color: #e2e8f0; border: none; padding: 6px 9px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 99;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HUD -->
+  <div class="hud">
+    <div class="brand">
+      <div id="jarvisOrb" class="orb"></div>
+      <div>
+        <div class="title">SAURABH <span>JARVIS</span></div>
+        <div class="sub" id="statusText">🔒 Locked</div>
+      </div>
+    </div>
+    <div id="hudBtns" class="hud-btns hidden">
+      <button id="speakToggle" class="icon-btn on" onclick="toggleSpeak()">🔊 Voice ON</button>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+      <button class="icon-btn" onclick="logout()">⎋</button>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <h2>⚡ Unlock Saurabh JARVIS</h2>
+      <p>Owner-only AI Assistant with Permanent Memory, Vision, Reminders &amp; Live CRM.</p>
+      <label>Owner Email</label>
+      <input type="email" id="email" value="saurabh10306@gmail.com" />
+      <label>Supabase Password</label>
+      <input type="password" id="password" placeholder="Enter your Owner password" onkeydown="if(event.key==='Enter') login()" />
+      <button class="btn-main" id="loginBtn" onclick="login()">Initialize JARVIS →</button>
+      <div id="loginErr" class="err"></div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="view hidden">
+    <div class="tabs">
+      <div class="tab active" id="tabChat" onclick="switchTab('chat')">💬 JARVIS</div>
+      <div class="tab" id="tabMem" onclick="switchTab('mem')">🧠 Memory (<span id="memCount">0</span>)</div>
+      <div class="tab" id="tabRem" onclick="switchTab('rem')">⏰ Reminders (<span id="remCount">0</span>)</div>
+    </div>
+
+    <!-- CHAT TAB -->
+    <div id="viewChat" class="view">
+      <div class="chips">
+        <div class="chip" onclick="quickAsk('Meri website par kitni leads aayi hain? Sab batao')">🌐 Website Leads</div>
+        <div class="chip" onclick="quickAsk('Mere pending reminders aur aaj ke kaam batao')">⏰ Pending Reminders</div>
+        <div class="chip" onclick="quickAsk('Yaad rakhna: ')">🧠 Save Memory</div>
+        <div class="chip" onclick="quickAsk('CRM mein nayi lead add karo: ')">➕ Add CRM Lead</div>
+        <div class="chip" onclick="quickAsk('Google Sheet mein entry karo: ')">📊 Sheet Entry</div>
+      </div>
+
+      <div id="chatBox" class="chat"></div>
+
+      <div id="imgPreview" class="img-preview hidden">
+        <img id="previewThumb" src="" />
+        <span style="flex:1;">📸 Photo ready for JARVIS Vision</span>
+        <button class="mini-btn" onclick="clearPhoto()">✖</button>
+      </div>
+
+      <div class="composer">
+        <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="onPhotoSelect(event)" />
+        <button class="circle-btn" onclick="document.getElementById('photoInput').click()" title="Camera / Photo">📸</button>
+        <button id="micBtn" class="circle-btn mic" onclick="toggleMic()" title="Speak Hindi/English">🎙️</button>
+        <input type="text" id="msgInput" placeholder="Bolo ya type karo, Boss..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="circle-btn send" onclick="sendMessage()" title="Send">➤</button>
+      </div>
+    </div>
+
+    <!-- MEMORY TAB -->
+    <div id="viewMem" class="list-wrap hidden"></div>
+
+    <!-- REMINDERS TAB -->
+    <div id="viewRem" class="list-wrap hidden"></div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">⚙️ JARVIS Brain Settings</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">Saved safely ONLY on your device (localStorage).</p>
+      <label>Gemini API Key (Required)</label>
+      <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
+      <label>Google Sheets / Gmail Bridge URL (Step 3 — Optional)</label>
+      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn-main" style="margin:0;" onclick="saveSettings()">Save Settings</button>
+        <button class="icon-btn" onclick="closeSettings()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vhcbryavlfkdatywwltk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_aoWqtArIolTQdfNgR-KfLw_Pxq01Hx_";
+    const PERSONAL_WA = "918005613533";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let autoSpeak = true;
+    let brain = { memories: [], reminders: [], inquiries: [], leads: [] };
+    let chatHistory = [];
+    let pendingImage = null; // { base64, mimeType, dataUrl }
+    let recognition = null;
+    let isListening = false;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function cleanPhone(raw) {
+      const d = String(raw || "").replace(/\D/g, "");
+      return d.length === 10 ? "91" + d : d;
+    }
+
+    // AUTH
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) enterApp();
+    }
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const err = document.getElementById("loginErr");
+      err.textContent = "";
+      document.getElementById("loginBtn").textContent = "Booting JARVIS...";
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      document.getElementById("loginBtn").textContent = "Initialize JARVIS →";
+      if (error) err.textContent = "❌ " + error.message;
+      else enterApp();
+    }
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+    async function enterApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("hudBtns").classList.remove("hidden");
+      document.getElementById("statusText").textContent = "🟢 Brain Online • Personal Mode";
+      await syncBrain();
+      if (!localStorage.getItem("jarvis_gemini_key")) openSettings();
+      if (!chatHistory.length) {
+        addBubble("ai", "Namaste Boss! ⚡ Main aapka Personal JARVIS hoon.\n\nMujhe bolo ya photo bhejo — main aapki baatein hamesha yaad rakhunga, reminders set karunga, website leads check karunga, aur CRM / Google Sheets mein entry kar dunga!");
+      }
+    }
+
+    // SETTINGS
+    function openSettings() {
+      document.getElementById("geminiKeyInput").value = localStorage.getItem("jarvis_gemini_key") || "";
+      document.getElementById("gasUrlInput").value = localStorage.getItem("jarvis_gas_url") || "";
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+    function closeSettings() { document.getElementById("settingsModal").classList.add("hidden"); }
+    function saveSettings() {
+      const k = document.getElementById("geminiKeyInput").value.trim();
+      const g = document.getElementById("gasUrlInput").value.trim();
+      if (k) localStorage.setItem("jarvis_gemini_key", k);
+      if (g) localStorage.setItem("jarvis_gas_url", g);
+      else localStorage.removeItem("jarvis_gas_url");
+      closeSettings();
+    }
+
+    // TABS
+    function switchTab(t) {
+      ["chat","mem","rem"].forEach(x => {
+        document.getElementById("view" + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle("hidden", x !== t);
+        document.getElementById("tab" + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle("active", x === t);
+      });
+    }
+
+    // SYNC SUPABASE BRAIN
+    async function syncBrain() {
+      const [mRes, rRes, iRes, lRes] = await Promise.all([
+        sb.from("jarvis_memory").select("*").order("created_at", { ascending: false }).limit(50),
+        sb.from("jarvis_reminders").select("*").order("created_at", { ascending: false }).limit(30),
+        sb.from("agency_inquiries").select("*").order("created_at", { ascending: false }).limit(20),
+        sb.from("sales_leads").select("*").order("created_at", { ascending: false }).limit(20)
+      ]);
+      brain.memories = mRes.data || [];
+      brain.reminders = rRes.data || [];
+      brain.inquiries = iRes.data || [];
+      brain.leads = lRes.data || [];
+
+      document.getElementById("memCount").textContent = brain.memories.length;
+      const pendingRem = brain.reminders.filter(r => r.status !== "Done");
+      document.getElementById("remCount").textContent = pendingRem.length;
+      renderMemories();
+      renderReminders();
+    }
+
+    function renderMemories() {
+      const el = document.getElementById("viewMem");
+      if (!brain.memories.length) {
+        el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px;">Abhi koi memory saved nahi hai. JARVIS ko bolo: "Yaad rakhna..."</div>`;
+        return;
+      }
+      el.innerHTML = brain.memories.map(m => `
+        <div class="item-card">
+          <div>
+            <span class="item-tag">${esc(m.category || "General")}</span>
+            <div class="item-text">${esc(m.fact)}</div>
+          </div>
+          <button class="mini-btn" onclick="deleteMemory(${m.id})">🗑️</button>
+        </div>
+      `).join("");
+    }
+
+    function renderReminders() {
+      const el = document.getElementById("viewRem");
+      if (!brain.reminders.length) {
+        el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px;">Abhi koi reminder nahi hai. JARVIS ko bolo: "Kal 10 baje yaad dilana..."</div>`;
+        return;
+      }
+      el.innerHTML = brain.reminders.map(r => {
+        const done = r.status === "Done";
+        const waText = encodeURIComponent(`⏰ JARVIS Reminder: ${r.title}${r.due_text ? " (" + r.due_text + ")" : ""}`);
+        return `
+          <div class="item-card" style="opacity:${done ? 0.55 : 1}">
+            <div>
+              <span class="item-tag">${done ? "✅ Done" : "⏰ Pending"}</span>
+              <div class="item-text" style="text-decoration:${done ? "line-through" : "none"}">${esc(r.title)}</div>
+              ${r.due_text ? `<div class="item-meta">🕒 ${esc(r.due_text)}</div>` : ""}
+            </div>
+            <div style="display:flex; gap:6px;">
+              <a class="mini-btn" style="text-decoration:none;background:#16a34a;color:#fff;" target="_blank" href="https://wa.me/${PERSONAL_WA}?text=${waText}">💬</a>
+              ${!done ? `<button class="mini-btn" onclick="markRemDone(${r.id})">✔</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function deleteMemory(id) {
+      await sb.from("jarvis_memory").delete().eq("id", id);
+      syncBrain();
+    }
+    async function markRemDone(id) {
+      await sb.from("jarvis_reminders").update({ status: "Done" }).eq("id", id);
+      syncBrain();
+    }
+
+    // PHOTO INPUT
+    function onPhotoSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(",")[1];
+        pendingImage = { base64, mimeType: file.type || "image/jpeg", dataUrl };
+        document.getElementById("previewThumb").src = dataUrl;
+        document.getElementById("imgPreview").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+    function clearPhoto() {
+      pendingImage = null;
+      document.getElementById("photoInput").value = "";
+      document.getElementById("imgPreview").classList.add("hidden");
+    }
+
+    // VOICE INPUT & OUTPUT
+    function toggleSpeak() {
+      autoSpeak = !autoSpeak;
+      const btn = document.getElementById("speakToggle");
+      btn.textContent = autoSpeak ? "🔊 Voice ON" : "🔇 Muted";
+      btn.classList.toggle("on", autoSpeak);
+      if (!autoSpeak) speechSynthesis.cancel();
+    }
+    function speakText(text) {
+      if (!autoSpeak || !("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const clean = text.replace(/[*#_`~]/g, "").slice(0, 450);
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "hi-IN";
+      u.rate = 1.05;
+      u.onstart = () => document.getElementById("jarvisOrb").classList.add("active");
+      u.onend = () => document.getElementById("jarvisOrb").classList.remove("active");
+      speechSynthesis.speak(u);
+    }
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("Voice input Chrome browser par best chalta hai."); return; }
+      if (isListening && recognition) { recognition.stop(); return; }
+      recognition = new SR();
+      recognition.lang = "hi-IN";
+      recognition.interimResults = false;
+      isListening = true;
+      document.getElementById("micBtn").classList.add("listening");
+      document.getElementById("jarvisOrb").classList.add("active");
+      document.getElementById("statusText").textContent = "🎙️ Sun raha hoon, Boss...";
+      recognition.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        document.getElementById("msgInput").value = transcript;
+        sendMessage();
+      };
+      recognition.onerror = () => {};
+      recognition.onend = () => {
+        isListening = false;
+        document.getElementById("micBtn").classList.remove("listening");
+        document.getElementById("jarvisOrb").classList.remove("active");
+        document.getElementById("statusText").textContent = "🟢 Brain Online • Personal Mode";
+      };
+      recognition.start();
+    }
+
+    function quickAsk(text) {
+      const inp = document.getElementById("msgInput");
+      inp.value = text;
+      inp.focus();
+      if (!text.endsWith(": ")) sendMessage();
+    }
+
+    function addBubble(role, text, imgUrl = null, actionHtml = "") {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.innerHTML = `${imgUrl ? `<img src="${imgUrl}" />` : ""}${esc(text)}${actionHtml}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    // GEMINI CALL WITH AUTO-FALLBACK + 4x RETRY WITH BACKOFF
+    async function callGeminiWithFallback(apiKey, parts) {
+      const models = [
+        { name: "gemini-3.5-flash-lite", thinking: false },
+        { name: "gemini-3.8-flash", thinking: true }
+      ];
+      let lastErr = "Unknown error";
+
+      for (const m of models) {
+        for (let attempt = 0; attempt < 4; attempt++) {
+          try {
+            const body = {
+              contents: [{ role: "user", parts }],
+              generationConfig: {
+                temperature: 0.3,
+                responseMimeType: "application/json"
+              }
+            };
+            if (m.thinking) body.generationConfig.thinkingConfig = { thinkingLevel: "low" };
+
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${m.name}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+            );
+
+            if (res.status === 429 || res.status === 503) {
+              const waitMs = 1500 * Math.pow(2, attempt);
+              await new Promise(r => setTimeout(r, waitMs));
+              continue;
+            }
+            const json = await res.json();
+            if (!res.ok) {
+              lastErr = json?.error?.message || ("HTTP " + res.status);
+              break; // try fallback model
+            }
+            const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (raw) return raw;
+          } catch (e) {
+            lastErr = e.message;
+            await new Promise(r => setTimeout(r, 1500 * Math.pow(2, attempt)));
+          }
+        }
+      }
+      throw new Error(lastErr);
+    }
+
+    // EXECUTE ACTIONS RETURNED BY JARVIS
+    async function executeActions(actions) {
+      if (!Array.isArray(actions) || !actions.length) return "";
+      let html = "";
+      let needSync = false;
+
+      for (const a of actions) {
+        try {
+          if (a.type === "save_memory" && a.fact) {
+            await sb.from("jarvis_memory").insert({ category: a.category || "Personal", fact: a.fact });
+            needSync = true;
+            html += `<div class="action-badge"><span>🧠 Saved to Permanent Memory: "${esc(a.fact)}"</span></div>`;
+          } else if (a.type === "add_reminder" && a.title) {
+            await sb.from("jarvis_reminders").insert({ title: a.title, due_text: a.due_text || "", status: "Pending" });
+            needSync = true;
+            const waText = encodeURIComponent(`⏰ JARVIS Reminder: ${a.title} ${a.due_text ? "(" + a.due_text + ")" : ""}`);
+            html += `<div class="action-badge"><span>⏰ Reminder Saved: "${esc(a.title)}"</span><a class="action-btn" target="_blank" href="https://wa.me/${PERSONAL_WA}?text=${waText}">💬 Send to My WhatsApp</a></div>`;
+          } else if (a.type === "complete_reminder" && a.id) {
+            await sb.from("jarvis_reminders").update({ status: "Done" }).eq("id", a.id);
+            needSync = true;
+            html += `<div class="action-badge"><span>✅ Reminder #${esc(a.id)} marked Done</span></div>`;
+          } else if (a.type === "add_crm_lead" && a.customer_name) {
+            const { data: { user } } = await sb.auth.getUser();
+            await sb.from("sales_leads").insert({
+              customer_name: a.customer_name,
+              phone: a.phone || "",
+              village_city: a.village_city || "",
+              machine_interested: a.machine_interested || "",
+              estimated_amount: Number(a.estimated_amount) || 0,
+              lead_status: "New",
+              salesman_name: "Saurabh (JARVIS)",
+              notes: a.notes || "Added via JARVIS",
+              created_by: user?.id || null
+            });
+            needSync = true;
+            html += `<div class="action-badge"><span>📋 CRM Lead Added: ${esc(a.customer_name)}</span></div>`;
+          } else if (a.type === "whatsapp_message") {
+            const num = cleanPhone(a.phone) || PERSONAL_WA;
+            const url = `https://wa.me/${num}?text=${encodeURIComponent(a.text || "")}`;
+            html += `<div class="action-badge"><span>💬 WhatsApp Ready (+${esc(num)})</span><a class="action-btn" target="_blank" href="${url}">Open WhatsApp →</a></div>`;
+          } else if (a.type === "call_number" && a.phone) {
+            html += `<div class="action-badge"><span>📞 Call ${esc(a.name || a.phone)}</span><a class="action-btn" href="tel:${esc(a.phone)}">Dial Now →</a></div>`;
+          } else if (a.type === "google_sheet_action") {
+            const gasUrl = localStorage.getItem("jarvis_gas_url");
+            if (!gasUrl) {
+              html += `<div class="action-badge"><span>📊 Google Sheet Bridge not connected yet (Step 3 mein ⚙️ Settings mein URL dalenge)</span></div>`;
+            } else {
+              const r = await fetch(gasUrl, { method: "POST", body: JSON.stringify(a) });
+              const out = await r.text();
+              html += `<div class="action-badge"><span>📊 Google Workspace Action Done: ${esc(out.slice(0, 120))}</span></div>`;
+            }
+          }
+        } catch (e) {
+          html += `<div class="action-badge" style="color:#fca5a5;"><span>⚠️ Action error: ${esc(e.message)}</span></div>`;
+        }
+      }
+      if (needSync) await syncBrain();
+      return html;
+    }
+
+    // SEND MESSAGE
+    async function sendMessage() {
+      const inp = document.getElementById("msgInput");
+      const text = inp.value.trim();
+      if (!text && !pendingImage) return;
+
+      const apiKey = localStorage.getItem("jarvis_gemini_key");
+      if (!apiKey) { openSettings(); return; }
+
+      const imgSnap = pendingImage;
+      inp.value = "";
+      clearPhoto();
+
+      addBubble("user", text || "📸 [Photo sent for analysis]", imgSnap?.dataUrl);
+      const thinkingBubble = addBubble("ai", "⚡ Thinking & checking your live Brain...");
+      document.getElementById("jarvisOrb").classList.add("active");
+
+      const systemPrompt = `You are SAURABH JARVIS, the ultra-smart, loyal personal & business AI assistant of Saurabh Choudhary (Sarban Agro Vision, Sangaria & Founder of Saurabh Automates).
+Speak in crisp, warm Hinglish (Hindi + English mix) like a sharp personal assistant. Address him as "Boss" or "Saurabh".
+Current IST Time: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.
+
+LIVE DATABASE CONTEXT:
+- Permanent Memories: ${JSON.stringify(brain.memories)}
+- Reminders: ${JSON.stringify(brain.reminders)}
+- Website Inquiries (agency_inquiries): ${JSON.stringify(brain.inquiries)}
+- Sales CRM Leads (sales_leads): ${JSON.stringify(brain.leads)}
+- Recent Chat: ${JSON.stringify(chatHistory.slice(-6))}
+
+You MUST reply ONLY in valid JSON with this exact format:
+{
+  "reply": "Your crisp Hinglish reply to Saurabh",
+  "actions": [
+    // Include ONLY actions actually requested by Saurabh (or empty array [] if just answering):
+    // {"type":"save_memory","category":"Personal|Business|Finance|Contact","fact":"..."}
+    // {"type":"add_reminder","title":"...","due_text":"..."}
+    // {"type":"complete_reminder","id":123}
+    // {"type":"add_crm_lead","customer_name":"...","phone":"...","village_city":"...","machine_interested":"...","estimated_amount":0,"notes":"..."}
+    // {"type":"whatsapp_message","phone":"918005613533 or client number","text":"..."}
+    // {"type":"call_number","phone":"...","name":"..."}
+    // {"type":"google_sheet_action","action_type":"create_sheet|append_row|draft_email","sheet_name":"...","headers":["..."],"row_data":["..."],"email_to":"...","email_subject":"...","email_body":"..."}
+  ]
+}
+If an image is attached (bill, visiting card, note, slip), extract all key details clearly and trigger save_memory or add_crm_lead if helpful.
+
+USER MESSAGE: ${text || "Is photo ko dhyan se padho aur saari important details batao."}`;
+
+      const parts = [{ text: systemPrompt }];
+      if (imgSnap) {
+        parts.push({ inlineData: { mimeType: imgSnap.mimeType, data: imgSnap.base64 } });
+      }
+
+      try {
+        const raw = await callGeminiWithFallback(apiKey, parts);
+        let parsed;
+        try { parsed = JSON.parse(raw); }
+        catch {
+          const match = raw.match(/\{[\s\S]*\}/);
+          parsed = match ? JSON.parse(match[0]) : { reply: raw, actions: [] };
+        }
+        const reply = parsed.reply || "Done Boss!";
+        const actionHtml = await executeActions(parsed.actions || []);
+        thinkingBubble.innerHTML = esc(reply) + actionHtml;
+        chatHistory.push({ user: text, jarvis: reply });
+        speakText(reply);
+      } catch (e) {
+        thinkingBubble.textContent = "❌ Error: " + e.message;
+      } finally {
+        document.getElementById("jarvisOrb").classList.remove("active");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
