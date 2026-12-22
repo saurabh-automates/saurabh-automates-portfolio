@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAURABH JARVIS — v5.0 LIVE PRO</title>
+  <title>SAURABH JARVIS — v6.0 GEMINI LIVE</title>
   <meta name="theme-color" content="#05070E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #05070e;
-      --surface: rgba(15, 23, 42, 0.72);
-      --glass: rgba(255, 255, 255, 0.05);
-      --border: rgba(148, 163, 184, 0.16);
+      --surface: rgba(15, 23, 42, 0.78);
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(148, 163, 184, 0.18);
       --cyan: #00e5ff;
       --indigo: #6366f1;
       --violet: #a855f7;
@@ -23,111 +23,55 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; max-width: 100vw; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      display: flex;
-      flex-direction: column;
-      background: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.14), transparent 55%),
-                  radial-gradient(circle at 85% 95%, rgba(168, 85, 247, 0.12), transparent 50%),
+      display: flex; flex-direction: column;
+      background: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.15), transparent 55%),
+                  radial-gradient(circle at 85% 95%, rgba(168, 85, 247, 0.14), transparent 50%),
                   var(--bg);
     }
 
-    /* Ultra-Clean Gemini-Style Header */
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px 10px;
-      z-index: 20;
-    }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; z-index: 20; }
     .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .mini-logo { width: 28px; height: 28px; flex-shrink: 0; }
     .brand-title {
       font-size: 16px; font-weight: 800; letter-spacing: 0.6px;
-      background: linear-gradient(90deg, #ffffff 10%, #38bdf8 55%, #a855f7 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      white-space: nowrap;
+      background: linear-gradient(90deg, #fff 10%, #38bdf8 55%, #a855f7 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap;
+    }
+    .model-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+      background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3); color: var(--cyan);
     }
     .header-actions { display: flex; align-items: center; gap: 7px; }
     .chip-btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 6px 11px; border-radius: 99px;
-      border: 1px solid var(--border); background: var(--glass);
-      color: var(--text); font-size: 11.5px; font-weight: 600;
-      cursor: pointer; backdrop-filter: blur(10px); transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--glass); color: var(--text);
+      font-size: 11.5px; font-weight: 600; cursor: pointer; backdrop-filter: blur(10px);
     }
-    .chip-btn.alert-on {
-      background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: #6ee7b7;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
-    }
+    .chip-btn.alert-on { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: #6ee7b7; }
     .chip-btn.icon-only { width: 34px; height: 34px; padding: 0; justify-content: center; font-size: 15px; }
 
-    /* Subtle Tabs */
-    .tabs {
-      display: flex; gap: 6px; padding: 0 14px 8px;
-    }
-    .tab {
-      padding: 5px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
-      color: var(--muted); cursor: pointer; border: 1px solid transparent; transition: all 0.2s;
-    }
-    .tab.active { color: #fff; background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); }
+    .tabs { display: flex; gap: 6px; padding: 0 14px 8px; }
+    .tab { padding: 5px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; border: 1px solid transparent; }
+    .tab.active { color: #fff; background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.35); }
 
-    /* Main Scroll Area */
-    main {
-      flex: 1; overflow-y: auto; padding: 8px 14px 16px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
+    main { flex: 1; overflow-y: auto; padding: 8px 14px 16px; display: flex; flex-direction: column; gap: 11px; }
     .hidden { display: none !important; }
 
-    /* Gemini Hero Greeting */
-    .hero {
-      margin: auto 0;
-      padding: 12px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 16px;
-    }
-    .hero-visor {
-      width: 78px; height: 78px;
-      filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.45));
-      animation: floatY 3.6s ease-in-out infinite;
-    }
-    @keyframes floatY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .hero h2 {
-      font-size: 28px; font-weight: 800; letter-spacing: -0.4px;
-      background: linear-gradient(95deg, #38bdf8, #818cf8, #c084fc);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero p { font-size: 13.5px; color: var(--muted); max-width: 290px; line-height: 1.5; }
-    .hero-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; width: 100%; max-width: 360px; margin-top: 4px;
-    }
+    .hero { margin: auto 0; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 15px; }
+    .hero h2 { font-size: 28px; font-weight: 800; background: linear-gradient(95deg, #38bdf8, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 13.5px; color: var(--muted); max-width: 300px; line-height: 1.5; }
+    .hero-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; width: 100%; max-width: 360px; }
     .hero-card {
       text-align: left; padding: 12px; border-radius: 16px;
       background: linear-gradient(145deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.55));
-      border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s;
+      border: 1px solid var(--border); cursor: pointer;
     }
-    .hero-card:active { transform: scale(0.97); }
-    .hero-card .hc-icon { font-size: 18px; margin-bottom: 5px; display: block; }
+    .hero-card .hc-icon { font-size: 18px; margin-bottom: 4px; display: block; }
     .hero-card .hc-title { font-size: 12.5px; font-weight: 700; color: #f8fafc; }
     .hero-card .hc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    /* Chat Bubbles */
-    .msg {
-      max-width: 86%; padding: 11px 14px; border-radius: 18px;
-      font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #fff; border-bottom-right-radius: 5px;
-    }
-    .msg.bot {
-      align-self: flex-start;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      color: var(--text); border-bottom-left-radius: 5px;
-    }
+    .msg { max-width: 86%; padding: 11px 14px; border-radius: 18px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .msg.user { align-self: flex-end; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; border-bottom-right-radius: 5px; }
+    .msg.bot { align-self: flex-start; background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.22); color: var(--text); border-bottom-left-radius: 5px; }
     .msg img.thumb { max-width: 175px; border-radius: 10px; margin-bottom: 6px; display: block; border: 1px solid var(--border); }
     .action-badge {
       display: inline-block; margin-top: 7px; padding: 5px 11px; border-radius: 99px;
@@ -135,138 +79,94 @@
       border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; text-decoration: none;
     }
 
-    /* Floating Gemini-Style Bottom Dock — 100% Mobile Fit */
-    .dock-wrap {
-      padding: 6px 10px 12px;
-      background: linear-gradient(to top, var(--bg) 75%, transparent);
-    }
+    .dock-wrap { padding: 6px 10px 12px; background: linear-gradient(to top, var(--bg) 75%, transparent); }
     .dock {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 7px;
-      border-radius: 28px;
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      width: 100%; display: flex; align-items: center; gap: 6px; padding: 6px 7px;
+      border-radius: 28px; background: rgba(17, 24, 39, 0.94); border: 1px solid rgba(148, 163, 184, 0.24);
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
     }
     .dock-icon {
       width: 36px; height: 36px; border-radius: 50%; border: none;
-      background: rgba(255, 255, 255, 0.06); color: #cbd5e1;
-      font-size: 16px; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.06); color: #cbd5e1; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
-    .dock-icon.rec { background: var(--rose); color: #fff; box-shadow: 0 0 14px var(--rose); }
-    #userInput {
-      flex: 1; min-width: 0; width: 100%;
-      border: none; background: transparent; color: #fff;
-      font-size: 14px; padding: 6px 4px; outline: none;
-    }
-    #userInput::placeholder { color: #64748b; }
+    #userInput { flex: 1; min-width: 0; width: 100%; border: none; background: transparent; color: #fff; font-size: 14px; padding: 6px 4px; outline: none; }
     .live-pill-btn {
-      flex-shrink: 0;
-      height: 36px; padding: 0 13px; border-radius: 99px; border: none;
-      background: linear-gradient(135deg, #00e5ff, #6366f1, #a855f7);
-      color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: 0.3px;
-      display: inline-flex; align-items: center; gap: 5px;
-      cursor: pointer; box-shadow: 0 0 16px rgba(99, 102, 241, 0.45);
+      flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 99px; border: none;
+      background: linear-gradient(135deg, #00e5ff, #6366f1, #a855f7); color: #fff;
+      font-size: 12.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; box-shadow: 0 0 16px rgba(99, 102, 241, 0.5);
     }
     .send-circle {
       flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, #00e5ff, #3b82f6);
-      color: #020617; font-size: 16px; font-weight: 900;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      background: linear-gradient(135deg, #00e5ff, #3b82f6); color: #020617;
+      font-size: 16px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
 
-    /* FULL-SCREEN GEMINI LIVE OVERLAY */
+    /* TRUE GEMINI LIVE FULL-SCREEN OVERLAY */
     .live-overlay {
       position: fixed; inset: 0; z-index: 60;
-      background: radial-gradient(circle at 50% 35%, #0c1631 0%, #04060d 70%);
-      display: flex; flex-direction: column; justify-content: space-between;
-      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #0c1631 0%, #04060d 72%);
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
     }
-    .live-top {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 16px 18px;
-    }
+    .live-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; z-index: 3; }
     .live-badge {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 99px;
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
       font-size: 12px; font-weight: 700; color: #e2e8f0;
     }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 1.2s infinite; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); animation: blink 1.2s infinite; }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    .live-center {
-      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; text-align: center; gap: 22px; z-index: 2;
-    }
+    .live-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; gap: 18px; z-index: 2; }
     .live-ring {
-      width: 150px; height: 150px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle, rgba(0, 229, 255, 0.18), rgba(99, 102, 241, 0.08) 65%, transparent 72%);
-      box-shadow: 0 0 50px rgba(0, 229, 255, 0.25), inset 0 0 30px rgba(99, 102, 241, 0.3);
-      transition: all 0.3s ease;
-    }
-    .live-ring.listening {
-      transform: scale(1.12);
-      box-shadow: 0 0 70px rgba(0, 229, 255, 0.65), inset 0 0 40px rgba(56, 189, 248, 0.55);
-      animation: breathe 1.3s ease-in-out infinite;
-    }
-    .live-ring.thinking {
-      box-shadow: 0 0 70px rgba(168, 85, 247, 0.65), inset 0 0 40px rgba(99, 102, 241, 0.6);
-      animation: spinSlow 2.4s linear infinite;
+      width: 155px; height: 155px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.2), rgba(99, 102, 241, 0.08) 65%, transparent 72%);
+      box-shadow: 0 0 55px rgba(0, 229, 255, 0.3), inset 0 0 32px rgba(99, 102, 241, 0.35);
+      transition: all 0.25s ease;
     }
     .live-ring.speaking {
-      transform: scale(1.15);
-      box-shadow: 0 0 80px rgba(16, 185, 129, 0.65), inset 0 0 40px rgba(0, 229, 255, 0.55);
-      animation: breathe 0.85s ease-in-out infinite;
+      box-shadow: 0 0 85px rgba(16, 185, 129, 0.7), inset 0 0 42px rgba(0, 229, 255, 0.6);
+      animation: breathe 0.8s ease-in-out infinite;
     }
-    @keyframes breathe { 0%, 100% { transform: scale(1.04); } 50% { transform: scale(1.16); } }
-    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .live-ring.listening {
+      box-shadow: 0 0 70px rgba(56, 189, 248, 0.65), inset 0 0 38px rgba(168, 85, 247, 0.5);
+      animation: breathe 1.4s ease-in-out infinite;
+    }
+    @keyframes breathe { 0%, 100% { transform: scale(1.03); } 50% { transform: scale(1.15); } }
 
-    .live-state-label { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan); }
-    .live-caption { font-size: 17px; font-weight: 500; color: #f8fafc; max-width: 320px; line-height: 1.5; min-height: 52px; }
+    .live-state-label { font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan); }
+    .live-caption { font-size: 16px; font-weight: 500; color: #f8fafc; max-width: 330px; line-height: 1.5; min-height: 54px; }
+    .live-preview-video { width: 110px; height: 150px; object-fit: cover; border-radius: 14px; border: 2px solid var(--cyan); position: absolute; top: 68px; right: 16px; z-index: 5; }
 
-    /* Gemini Live Liquid Aurora Wave at Bottom */
     .aurora {
       position: absolute; left: -20%; right: -20%; bottom: -90px; height: 230px;
-      background: radial-gradient(ellipse at 50% 100%, rgba(0, 229, 255, 0.55), rgba(99, 102, 241, 0.42) 45%, rgba(168, 85, 247, 0.25) 70%, transparent 80%);
-      filter: blur(36px); pointer-events: none; transition: all 0.4s ease;
-      animation: auroraDrift 5s ease-in-out infinite alternate;
+      background: radial-gradient(ellipse at 50% 100%, rgba(0, 229, 255, 0.58), rgba(99, 102, 241, 0.45) 45%, rgba(168, 85, 247, 0.25) 70%, transparent 80%);
+      filter: blur(36px); pointer-events: none; animation: auroraDrift 4.5s ease-in-out infinite alternate;
     }
-    .aurora.speaking { background: radial-gradient(ellipse at 50% 100%, rgba(16, 185, 129, 0.65), rgba(0, 229, 255, 0.5) 45%, rgba(99, 102, 241, 0.3) 70%, transparent 80%); height: 270px; }
-    .aurora.listening { background: radial-gradient(ellipse at 50% 100%, rgba(56, 189, 248, 0.72), rgba(168, 85, 247, 0.45) 50%, transparent 80%); height: 260px; }
-    @keyframes auroraDrift { 0% { transform: translateX(-4%) scaleY(1); } 100% { transform: translateX(4%) scaleY(1.12); } }
+    .aurora.speaking { background: radial-gradient(ellipse at 50% 100%, rgba(16, 185, 129, 0.72), rgba(0, 229, 255, 0.55) 45%, rgba(99, 102, 241, 0.3) 70%, transparent 80%); height: 280px; }
+    @keyframes auroraDrift { 0% { transform: translateX(-4%) scaleY(1); } 100% { transform: translateX(4%) scaleY(1.14); } }
 
-    .live-controls {
-      position: relative; z-index: 3;
-      display: flex; align-items: center; justify-content: center; gap: 18px;
-      padding: 18px 20px 32px;
-    }
+    .live-controls { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 16px 20px 30px; }
     .live-ctrl-btn {
-      width: 56px; height: 56px; border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(12px);
-      color: #fff; font-size: 22px; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: all 0.2s;
+      width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); color: #fff; font-size: 22px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .live-ctrl-btn.active { background: rgba(16, 185, 129, 0.3); border-color: var(--emerald); box-shadow: 0 0 18px rgba(16, 185, 129, 0.5); }
+    .live-ctrl-btn.active { background: rgba(16, 185, 129, 0.32); border-color: var(--emerald); box-shadow: 0 0 18px rgba(16, 185, 129, 0.5); }
+    .live-ctrl-btn.muted { background: rgba(244, 63, 94, 0.28); border-color: var(--rose); }
     .live-ctrl-btn.end { background: #e11d48; border-color: #fb7185; box-shadow: 0 0 22px rgba(225, 29, 72, 0.55); }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .card-title { font-size: 13px; font-weight: 700; color: var(--cyan); margin-bottom: 4px; }
     .card-sub { font-size: 12px; color: var(--muted); }
 
-    /* Modal */
     .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; backdrop-filter: blur(8px); }
-    .modal { width: 100%; max-width: 390px; background: #0b1326; border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 11px; max-height: 90dvh; overflow-y: auto; }
+    .modal { width: 100%; max-width: 390px; background: #0b1326; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 11px; max-height: 90dvh; overflow-y: auto; }
     .modal h2 { font-size: 16px; color: var(--cyan); }
     .modal label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
     .pass-wrap { display: flex; gap: 6px; }
-    .modal input { width: 100%; min-width: 0; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border); background: #040711; color: #fff; font-size: 13px; }
+    .modal input, .modal select { width: 100%; min-width: 0; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--border); background: #040711; color: #fff; font-size: 13px; }
     .eye-btn { flex-shrink: 0; padding: 0 11px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--cyan); cursor: pointer; }
     .btn-primary { padding: 11px; border-radius: 12px; border: none; background: linear-gradient(135deg, #00e5ff, #6366f1); color: #fff; font-weight: 800; cursor: pointer; }
     .btn-ghost { padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
@@ -276,17 +176,11 @@
 
 <header>
   <div class="brand">
-    <svg class="mini-logo" viewBox="0 0 108 108">
-      <polygon points="54,8 92,28 92,80 54,100 16,80 16,28" fill="#0D162B" stroke="#00E5FF" stroke-width="4"/>
-      <polygon points="28,47 49,53 46,60 30,56" fill="#00F0FF"/>
-      <polygon points="80,47 59,53 62,60 78,56" fill="#00F0FF"/>
-      <polygon points="54,23 60,36 54,42 48,36" fill="#A855F7"/>
-    </svg>
     <span class="brand-title">SAURABH JARVIS</span>
+    <span id="modelTag" class="model-tag">v6 LIVE</span>
   </div>
   <div class="header-actions">
     <button id="bgBtn" class="chip-btn" onclick="toggleBgVoice()">⚡ Alert</button>
-    <button id="ttsBtn" class="chip-btn icon-only" onclick="toggleSpeaker()" title="Speaker">🔊</button>
     <button class="chip-btn icon-only" onclick="openSettings()" title="Settings">⚙️</button>
   </div>
 </header>
@@ -299,38 +193,30 @@
 
 <main id="chatView">
   <div id="heroBox" class="hero">
-    <svg class="hero-visor" viewBox="0 0 108 108">
-      <polygon points="54,8 92,28 92,80 54,100 16,80 16,28" fill="#0D162B" stroke="#00E5FF" stroke-width="3"/>
-      <polygon points="54,18 81,32 77,72 54,88 31,72 27,32" fill="#111C36" stroke="#6366F1" stroke-width="2"/>
-      <polygon points="54,24 59,36 54,41 49,36" fill="#38BDF8"/>
-      <polygon points="29,48 49,53 46,59 31,56" fill="#00F0FF"/>
-      <polygon points="79,48 59,53 62,59 77,56" fill="#00F0FF"/>
-      <polygon points="49,54 59,54 57,58 51,58" fill="#A855F7"/>
-    </svg>
     <div>
       <h2>Hello, Boss</h2>
-      <p>Neeche <strong>✦ Live</strong> dabao Gemini Live jaisi baat ke liye, ya upar <strong>⚡ Alert</strong> on karo "Hey Jarvis" ke liye.</p>
+      <p>Neeche <strong>✦ Live</strong> dabao — asli <strong>Gemini Live WebSocket</strong> real-time voice + camera/screen share ke saath!</p>
     </div>
     <div class="hero-grid">
+      <div class="hero-card" onclick="startLiveSession(false)">
+        <span class="hc-icon">🎙️</span>
+        <div class="hc-title">Gemini Live Talk</div>
+        <div class="hc-sub">Real-time natural voice</div>
+      </div>
+      <div class="hero-card" onclick="startLiveSession(true)">
+        <span class="hc-icon">📷</span>
+        <div class="hc-title">Live Camera Vision</div>
+        <div class="hc-sub">Dekh kar real-time jawab</div>
+      </div>
       <div class="hero-card" onclick="quickSend('Hanuman Chalisa bhajan chalao')">
         <span class="hc-icon">🎵</span>
         <div class="hc-title">Bhajan Auto-Play</div>
-        <div class="hc-sub">Seedha bajana shuru karega</div>
-      </div>
-      <div class="hero-card" onclick="openLiveMode(true)">
-        <span class="hc-icon">🖥️</span>
-        <div class="hc-title">Live Screen Share</div>
-        <div class="hc-sub">Screen dekh ke jawab dega</div>
-      </div>
-      <div class="hero-card" onclick="quickSend('Torch on karo')">
-        <span class="hc-icon">🔦</span>
-        <div class="hc-title">Torch Control</div>
-        <div class="hc-sub">Instant flashlight ON/OFF</div>
+        <div class="hc-sub">Seedha bajana shuru</div>
       </div>
       <div class="hero-card" onclick="quickSend('Aaj ke leads aur reminders batao')">
         <span class="hc-icon">📊</span>
         <div class="hc-title">Business Brief</div>
-        <div class="hc-sub">Leads, Memory & Reminders</div>
+        <div class="hc-sub">Leads, Memory & Tasks</div>
       </div>
     </div>
   </div>
@@ -342,41 +228,43 @@
 <div class="dock-wrap">
   <div class="dock">
     <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden" onchange="onPhotoPicked(event)" />
-    <button class="dock-icon" onclick="document.getElementById('camInput').click()" title="Camera">📷</button>
+    <button class="dock-icon" onclick="document.getElementById('camInput').click()" title="Photo">📷</button>
     <input id="userInput" type="text" placeholder="Ask JARVIS..." oninput="updateDockButtons()" onkeydown="if(event.key==='Enter') sendMessage()" />
-    <button id="micBtn" class="dock-icon" onclick="toggleMic()" title="Mic">🎙️</button>
-    <button id="liveLaunchBtn" class="live-pill-btn" onclick="openLiveMode(false)">✦ Live</button>
+    <button id="liveLaunchBtn" class="live-pill-btn" onclick="startLiveSession(false)">✦ Live</button>
     <button id="sendBtn" class="send-circle hidden" onclick="sendMessage()">➤</button>
   </div>
 </div>
 
-<!-- FULL-SCREEN GEMINI LIVE OVERLAY -->
+<!-- FULL-SCREEN TRUE GEMINI LIVE WEBSOCKET OVERLAY -->
 <div id="liveOverlay" class="live-overlay hidden">
   <div class="live-top">
-    <div class="live-badge"><span class="live-dot"></span> SAURABH JARVIS LIVE</div>
-    <button id="liveVerTag" class="chip-btn" onclick="closeLiveMode()">Minimize</button>
+    <div class="live-badge"><span class="live-dot"></span> <span id="liveModelBadge">Connecting Live...</span></div>
+    <button class="chip-btn" onclick="stopLiveSession()">Close</button>
   </div>
 
+  <video id="liveCamPreview" class="live-preview-video hidden" autoplay playsinline muted></video>
+  <canvas id="frameCanvas" class="hidden"></canvas>
+
   <div class="live-center">
-    <div id="liveRing" class="live-ring" onclick="interruptAndListen()">
-      <svg width="74" height="74" viewBox="0 0 108 108">
+    <div id="liveRing" class="live-ring">
+      <svg width="78" height="78" viewBox="0 0 108 108">
         <polygon points="54,10 90,29 90,79 54,98 18,79 18,29" fill="#0D162B" stroke="#00E5FF" stroke-width="3"/>
         <polygon points="29,48 49,53 46,59 31,56" fill="#00F0FF"/>
         <polygon points="79,48 59,53 62,59 77,56" fill="#00F0FF"/>
         <polygon points="54,24 59,36 54,41 49,36" fill="#A855F7"/>
       </svg>
     </div>
-    <div id="liveStateLabel" class="live-state-label">Connecting...</div>
-    <div id="liveCaption" class="live-caption">Ji Boss, main sun raha hoon...</div>
+    <div id="liveStateLabel" class="live-state-label">Connecting to Gemini Live...</div>
+    <div id="liveCaption" class="live-caption">Please wait 1 second Boss...</div>
   </div>
 
   <div id="liveAurora" class="aurora"></div>
 
   <div class="live-controls">
-    <button id="liveScreenBtn" class="live-ctrl-btn" onclick="toggleScreenShare()" title="Screen Share">🖥️</button>
-    <button class="live-ctrl-btn" onclick="document.getElementById('camInput').click()" title="Camera">📷</button>
-    <button id="liveMicCtrl" class="live-ctrl-btn active" onclick="interruptAndListen()" title="Speak">🎙️</button>
-    <button class="live-ctrl-btn end" onclick="closeLiveMode()" title="End Live">✕</button>
+    <button id="liveScreenBtn" class="live-ctrl-btn" onclick="toggleLiveScreen()" title="Live Screen Share">🖥️</button>
+    <button id="liveCamBtn" class="live-ctrl-btn" onclick="toggleLiveCamera()" title="Live Camera">📷</button>
+    <button id="liveMuteBtn" class="live-ctrl-btn active" onclick="toggleLiveMute()" title="Mute Mic">🎙️</button>
+    <button class="live-ctrl-btn end" onclick="stopLiveSession()" title="End Call">✕</button>
   </div>
 </div>
 
@@ -385,25 +273,34 @@
   <div class="modal">
     <h2>⚙️ SAURABH JARVIS Settings</h2>
     <div>
-      <label>Gemini API Key (Required — Sirf 1 baar save karni hai)</label>
+      <label>Gemini API Key (Required — Google AI Studio Key)</label>
       <input id="setGeminiKey" type="password" placeholder="AIzaSy..." />
+    </div>
+    <div>
+      <label>Live Voice Style</label>
+      <select id="setVoice">
+        <option value="Puck">Puck (Energetic Male — Best for JARVIS)</option>
+        <option value="Charon">Charon (Deep Confident Male)</option>
+        <option value="Aoede">Aoede (Warm Natural Female)</option>
+        <option value="Kore">Kore (Clear Professional Female)</option>
+      </select>
     </div>
     <div>
       <label>Google Workspace Bridge URL (Optional /exec)</label>
       <input id="setBridgeUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
     </div>
     <div>
-      <label>Supabase Owner Email (Optional Memory/Leads Sync)</label>
+      <label>Supabase Owner Email (Optional)</label>
       <input id="setEmail" type="email" value="saurabh10306@gmail.com" />
     </div>
     <div>
-      <label>Supabase Owner Password (Leave blank if only saving API Key)</label>
+      <label>Supabase Owner Password (Optional)</label>
       <div class="pass-wrap">
-        <input id="setPass" type="password" placeholder="Supabase password" />
+        <input id="setPass" type="password" placeholder="Leave blank if only saving API Key" />
         <button class="eye-btn" type="button" onclick="togglePassEye()">👁️</button>
       </div>
     </div>
-    <button class="btn-primary" onclick="saveSettings()">💾 Save & Sync Brain</button>
+    <button class="btn-primary" onclick="saveSettings()">💾 Save & Activate</button>
     <button class="btn-ghost" onclick="closeSettings()">Close</button>
     <div id="settingsMsg" style="font-size:12px;color:#38bdf8;"></div>
   </div>
@@ -416,9 +313,6 @@ const WA_PERSONAL = "918005613533";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const hasNative = () => typeof window.AndroidJarvis !== "undefined";
-let speakerOn = true;
-let liveMode = false;
-let screenShareActive = false;
 let pendingImageB64 = null;
 let chatHistory = [];
 let cachedMemories = [];
@@ -426,149 +320,494 @@ let cachedReminders = [];
 let cachedLeads = [];
 let cachedInquiries = [];
 
+// --- TRUE GEMINI LIVE WEBSOCKET STATE ---
+let liveWs = null;
+let liveModelIdx = 0;
+const LIVE_MODELS = ["models/gemini-live-1", "models/gemini-3.8-live"];
+let micStream = null;
+let micAudioCtx = null;
+let micProcessor = null;
+let playAudioCtx = null;
+let nextPlayTime = 0;
+let activeAudioNodes = [];
+let liveMuted = false;
+let liveCamStream = null;
+let videoFrameTimer = null;
+let screenShareActive = false;
+let liveTranscriptBuf = "";
+
 function updateDockButtons() {
   const hasTxt = document.getElementById("userInput").value.trim().length > 0;
   document.getElementById("liveLaunchBtn").classList.toggle("hidden", hasTxt);
   document.getElementById("sendBtn").classList.toggle("hidden", !hasTxt);
 }
 
-function pauseBgIfRunning() {
-  if (hasNative() && window.AndroidJarvis.isBackgroundVoiceRunning && window.AndroidJarvis.isBackgroundVoiceRunning()) {
-    window.AndroidJarvis.stopBackgroundVoice();
-    const btn = document.getElementById("bgBtn");
-    btn.classList.remove("alert-on");
-    btn.textContent = "⚡ Alert";
-  }
-}
-
-function setLiveVisual(state, caption = null) {
-  const ring = document.getElementById("liveRing");
-  const aurora = document.getElementById("liveAurora");
-  const lbl = document.getElementById("liveStateLabel");
-  ring.className = "live-ring " + state;
-  aurora.className = "aurora " + state;
-  if (state === "listening") lbl.textContent = "Listening...";
-  else if (state === "thinking") lbl.textContent = "Thinking...";
-  else if (state === "speaking") lbl.textContent = "JARVIS Speaking";
-  else lbl.textContent = "Ready Boss";
+function setLiveUI(state, label, caption = null) {
+  document.getElementById("liveRing").className = "live-ring " + state;
+  document.getElementById("liveAurora").className = "aurora " + state;
+  if (label) document.getElementById("liveStateLabel").textContent = label;
   if (caption !== null) document.getElementById("liveCaption").textContent = caption;
 }
 
-window.onJarvisMicState = (listening) => {
-  document.getElementById("micBtn").classList.toggle("rec", !!listening);
-  if (liveMode) {
-    setLiveVisual(listening ? "listening" : "", listening ? "Boliye Boss, sun raha hoon..." : null);
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
   }
-};
+  return btoa(binary);
+}
 
-window.onJarvisVoiceInput = (text) => {
-  if (!text || !text.trim()) return;
-  if (liveMode) document.getElementById("liveCaption").textContent = "“" + text + "”";
-  document.getElementById("userInput").value = text;
-  sendMessage();
-};
-
-window.onJarvisVoiceError = () => {
-  if (liveMode) {
-    setLiveVisual("", "Dobara boliye Boss...");
-    setTimeout(() => {
-      if (liveMode && hasNative()) window.AndroidJarvis.startListening();
-    }, 850);
+function downsampleTo16kPcm(float32, inRate) {
+  const outRate = 16000;
+  const ratio = inRate / outRate;
+  const newLen = Math.round(float32.length / ratio);
+  const pcm = new Int16Array(newLen);
+  for (let i = 0; i < newLen; i++) {
+    const idx = Math.min(float32.length - 1, Math.round(i * ratio));
+    const s = Math.max(-1, Math.min(1, float32[idx]));
+    pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
   }
-};
+  return pcm.buffer;
+}
 
-window.onJarvisSpeakDone = () => {
-  if (liveMode) {
-    setLiveVisual("listening", "Boliye Boss...");
-    setTimeout(() => {
-      if (liveMode && hasNative()) window.AndroidJarvis.startListening();
-    }, 350);
+function stopQueuedAudio() {
+  activeAudioNodes.forEach((n) => { try { n.stop(); } catch (_) {} });
+  activeAudioNodes = [];
+  if (playAudioCtx) nextPlayTime = playAudioCtx.currentTime;
+}
+
+function playPcm24k(b64) {
+  if (!playAudioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    playAudioCtx = new AC({ sampleRate: 24000 });
   }
-};
+  if (playAudioCtx.state === "suspended") playAudioCtx.resume();
+  const bin = atob(b64);
+  const len = bin.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+  const dv = new DataView(bytes.buffer);
+  const samples = Math.floor(len / 2);
+  const floats = new Float32Array(samples);
+  for (let i = 0; i < samples; i++) floats[i] = dv.getInt16(i * 2, true) / 32768;
 
-window.onJarvisScreenState = (active) => {
-  screenShareActive = !!active;
-  document.getElementById("liveScreenBtn").classList.toggle("active", screenShareActive);
-  if (screenShareActive) {
-    const msg = "Screen share on ho gaya Boss! Ab jo dikhaoge uske baare mein poochho.";
-    if (liveMode) setLiveVisual("speaking", msg);
-    speakText(msg);
+  const audioBuf = playAudioCtx.createBuffer(1, samples, 24000);
+  audioBuf.getChannelData(0).set(floats);
+  const src = playAudioCtx.createBufferSource();
+  src.buffer = audioBuf;
+  src.connect(playAudioCtx.destination);
+  const now = playAudioCtx.currentTime;
+  if (nextPlayTime < now) nextPlayTime = now + 0.04;
+  src.start(nextPlayTime);
+  nextPlayTime += audioBuf.duration;
+  activeAudioNodes.push(src);
+  src.onended = () => {
+    activeAudioNodes = activeAudioNodes.filter((n) => n !== src);
+    if (activeAudioNodes.length === 0 && liveWs && liveWs.readyState === WebSocket.OPEN) {
+      setLiveUI("listening", "Listening...", null);
+    }
+  };
+  setLiveUI("speaking", "JARVIS Speaking", null);
+}
+
+async function startLiveSession(openCam = false) {
+  const key = (localStorage.getItem("jarvis_gemini_key") || "").trim();
+  if (!key) {
+    addMsg("bot", "⚙️ Pehle Settings mein apni Google AI Studio Gemini API Key paste karke Save karo Boss!");
+    openSettings();
+    return;
   }
-};
 
-function openLiveMode(withScreen = false) {
-  pauseBgIfRunning();
-  liveMode = true;
-  speakerOn = true;
-  document.getElementById("ttsBtn").textContent = "🔊";
+  if (hasNative() && window.AndroidJarvis.isBackgroundVoiceRunning && window.AndroidJarvis.isBackgroundVoiceRunning()) {
+    window.AndroidJarvis.stopBackgroundVoice();
+    document.getElementById("bgBtn").classList.remove("alert-on");
+    document.getElementById("bgBtn").textContent = "⚡ Alert";
+  }
+
   document.getElementById("liveOverlay").classList.remove("hidden");
-  setLiveVisual("speaking", "Haan Boss, batao kya kaam hai?");
-  if (withScreen) toggleScreenShare();
-  else speakText("Haan Boss, batao kya kaam hai?");
-}
+  liveMuted = false;
+  liveModelIdx = 0;
+  liveTranscriptBuf = "";
+  document.getElementById("liveMuteBtn").className = "live-ctrl-btn active";
+  setLiveUI("", "Starting Mic...", "Microphone connect ho raha hai Boss...");
 
-function closeLiveMode() {
-  liveMode = false;
-  document.getElementById("liveOverlay").classList.add("hidden");
-  if (hasNative()) {
-    window.AndroidJarvis.stopListening();
-    window.AndroidJarvis.stopSpeaking();
-  }
-}
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    playAudioCtx = new AC({ sampleRate: 24000 });
+    await playAudioCtx.resume();
 
-function interruptAndListen() {
-  if (hasNative()) {
-    window.AndroidJarvis.stopSpeaking();
-    window.AndroidJarvis.startListening();
-  } else {
-    toggleMic();
-  }
-}
-
-function formatPhonesForTTS(txt) {
-  return txt.replace(/\b\d{8,12}\b/g, (m) => m.split("").join(" "));
-}
-
-function speakText(text) {
-  if (!speakerOn || !text) {
-    if (liveMode) window.onJarvisSpeakDone();
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+    });
+  } catch (err) {
+    setLiveUI("", "Mic Error", "Mic permission nahi mili: " + err.message);
     return;
   }
-  const clean = formatPhonesForTTS(text.replace(/[*_`#]/g, "").replace(/https?:\/\/\S+/g, "").trim());
-  if (!clean) {
-    if (liveMode) window.onJarvisSpeakDone();
+
+  connectLiveWebSocket(key, openCam);
+}
+
+function connectLiveWebSocket(key, openCam = false) {
+  const modelName = LIVE_MODELS[liveModelIdx] || LIVE_MODELS[0];
+  document.getElementById("liveModelBadge").textContent = modelName.replace("models/", "");
+  setLiveUI("", "Connecting...", modelName.replace("models/", "") + " se connect ho raha hai...");
+
+  const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`;
+  liveWs = new WebSocket(wsUrl);
+
+  liveWs.onopen = () => {
+    const voiceName = localStorage.getItem("jarvis_voice") || "Puck";
+    const setupMsg = {
+      setup: {
+        model: modelName,
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+          }
+        },
+        outputAudioTranscription: {},
+        systemInstruction: {
+          parts: [{
+            text: `You are SAURABH JARVIS, the ultra-fast personal & business AI assistant of Saurabh Choudhary (Founder of Saurabh Automates & Sarban Agro Vision, Sangaria, Rajasthan).
+Speak naturally in warm, crisp Hinglish (Hindi + English mix) like a loyal, sharp brother/assistant. Address him as "Boss". Keep answers crisp and natural like a live phone call.
+Current time: ${new Date().toLocaleString("en-IN")}.
+Saved Memories: ${JSON.stringify(cachedMemories.slice(0, 10))}.
+Pending Reminders: ${JSON.stringify(cachedReminders.slice(0, 8))}.
+Latest Leads: ${JSON.stringify(cachedInquiries.slice(0, 5))}.
+Use the provided tools whenever Boss asks to control torch, play bhajan/music, open an app, make a call, set alarm, save memory, or add reminder.`
+          }]
+        },
+        tools: [{
+          functionDeclarations: [
+            { name: "control_torch", description: "Turn phone flashlight ON or OFF", parameters: { type: "OBJECT", properties: { on: { type: "BOOLEAN" } }, required: ["on"] } },
+            { name: "play_media", description: "Play bhajan, Hanuman Chalisa, or music on phone", parameters: { type: "OBJECT", properties: { query: { type: "STRING" } }, required: ["query"] } },
+            { name: "open_app", description: "Open any installed Android app like WhatsApp or YouTube", parameters: { type: "OBJECT", properties: { name: { type: "STRING" } }, required: ["name"] } },
+            { name: "make_call", description: "Call a phone number", parameters: { type: "OBJECT", properties: { phone: { type: "STRING" } }, required: ["phone"] } },
+            { name: "save_memory", description: "Save an important fact to permanent memory", parameters: { type: "OBJECT", properties: { fact: { type: "STRING" }, category: { type: "STRING" } }, required: ["fact"] } },
+            { name: "add_reminder", description: "Add a reminder for Boss", parameters: { type: "OBJECT", properties: { title: { type: "STRING" }, due_text: { type: "STRING" } }, required: ["title"] } }
+          ]
+        }]
+      }
+    };
+    liveWs.send(JSON.stringify(setupMsg));
+  };
+
+  liveWs.onmessage = async (ev) => {
+    try {
+      const txt = ev.data instanceof Blob ? await ev.data.text() : ev.data;
+      const msg = JSON.parse(txt);
+
+      if (msg.setupComplete) {
+        setLiveUI("listening", "Live Connected", "Ji Boss, main sun raha hoon — boliye!");
+        startMicStreaming();
+        if (openCam) toggleLiveCamera();
+        // Send initial silent greeting trigger so JARVIS greets immediately
+        liveWs.send(JSON.stringify({
+          clientContent: {
+            turns: [{ role: "user", parts: [{ text: "Namaste Jarvis, short mein bolo 'Haan Boss, main live hoon, batao kya kaam hai?'" }] }],
+            turnComplete: true
+          }
+        }));
+        return;
+      }
+
+      if (msg.toolCall && msg.toolCall.functionCalls) {
+        const responses = [];
+        for (const fc of msg.toolCall.functionCalls) {
+          const resultText = await runLiveTool(fc.name, fc.args || {});
+          responses.push({ id: fc.id, name: fc.name, response: { result: resultText } });
+        }
+        if (liveWs && liveWs.readyState === WebSocket.OPEN) {
+          liveWs.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+        }
+        return;
+      }
+
+      if (msg.serverContent) {
+        const sc = msg.serverContent;
+        if (sc.interrupted) {
+          stopQueuedAudio();
+          liveTranscriptBuf = "";
+          setLiveUI("listening", "Listening...", "Sun raha hoon Boss...");
+        }
+        if (sc.outputTranscription && sc.outputTranscription.text) {
+          liveTranscriptBuf += sc.outputTranscription.text;
+          document.getElementById("liveCaption").textContent = liveTranscriptBuf.slice(-180);
+        }
+        if (sc.turnComplete) {
+          liveTranscriptBuf = "";
+        }
+        if (sc.modelTurn && sc.modelTurn.parts) {
+          for (const part of sc.modelTurn.parts) {
+            if (part.inlineData && part.inlineData.data && (part.inlineData.mimeType || "").includes("audio")) {
+              playPcm24k(part.inlineData.data);
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  };
+
+  liveWs.onerror = () => {
+    setLiveUI("", "Connection Error", "WebSocket error — API key ya network check karo Boss.");
+  };
+
+  liveWs.onclose = (e) => {
+    stopMicStreaming();
+    if (!document.getElementById("liveOverlay").classList.contains("hidden")) {
+      if (liveModelIdx + 1 < LIVE_MODELS.length && e.code !== 1000) {
+        liveModelIdx++;
+        connectLiveWebSocket(key, openCam);
+      } else if (e.code !== 1000) {
+        setLiveUI("", "Disconnected (" + e.code + ")", e.reason || "Live session band hua — API key check karke dobara try karo Boss.");
+      }
+    }
+  };
+}
+
+function startMicStreaming() {
+  stopMicStreaming();
+  if (!micStream) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  micAudioCtx = new AC();
+  const src = micAudioCtx.createMediaStreamSource(micStream);
+  micProcessor = micAudioCtx.createScriptProcessor(4096, 1, 1);
+  micProcessor.onaudioprocess = (e) => {
+    if (liveMuted || !liveWs || liveWs.readyState !== WebSocket.OPEN) return;
+    const pcmBuf = downsampleTo16kPcm(e.inputBuffer.getChannelData(0), micAudioCtx.sampleRate);
+    liveWs.send(JSON.stringify({
+      realtimeInput: { audio: { data: arrayBufferToBase64(pcmBuf), mimeType: "audio/pcm;rate=16000" } }
+    }));
+  };
+  src.connect(micProcessor);
+  micProcessor.connect(micAudioCtx.destination);
+}
+
+function stopMicStreaming() {
+  try { if (micProcessor) { micProcessor.disconnect(); micProcessor = null; } } catch (_) {}
+  try { if (micAudioCtx) { micAudioCtx.close(); micAudioCtx = null; } } catch (_) {}
+}
+
+function toggleLiveMute() {
+  liveMuted = !liveMuted;
+  const btn = document.getElementById("liveMuteBtn");
+  btn.className = liveMuted ? "live-ctrl-btn muted" : "live-ctrl-btn active";
+  btn.textContent = liveMuted ? "🔇" : "🎙️";
+  setLiveUI(liveMuted ? "" : "listening", liveMuted ? "Mic Muted" : "Listening...", null);
+}
+
+async function toggleLiveCamera() {
+  const vid = document.getElementById("liveCamPreview");
+  const btn = document.getElementById("liveCamBtn");
+  if (liveCamStream) {
+    liveCamStream.getTracks().forEach((t) => t.stop());
+    liveCamStream = null;
+    vid.classList.add("hidden");
+    btn.classList.remove("active");
+    if (!screenShareActive && videoFrameTimer) { clearInterval(videoFrameTimer); videoFrameTimer = null; }
     return;
   }
-  if (liveMode) setLiveVisual("speaking", clean);
-  if (hasNative() && typeof window.AndroidJarvis.speak === "function") {
-    window.AndroidJarvis.speak(clean);
-  } else if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = "hi-IN"; u.rate = 1.03;
-    u.onend = () => window.onJarvisSpeakDone();
-    window.speechSynthesis.speak(u);
+  try {
+    liveCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: 480 } });
+    vid.srcObject = liveCamStream;
+    vid.classList.remove("hidden");
+    btn.classList.add("active");
+    startVideoFrameLoop();
+  } catch (e) {
+    document.getElementById("liveCaption").textContent = "Camera error: " + e.message;
   }
 }
 
-function toggleSpeaker() {
-  speakerOn = !speakerOn;
-  document.getElementById("ttsBtn").textContent = speakerOn ? "🔊" : "🔇";
-  if (!speakerOn) {
-    if (hasNative() && window.AndroidJarvis.stopSpeaking) window.AndroidJarvis.stopSpeaking();
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  } else {
-    speakText("Speaker on hai Boss.");
-  }
-}
-
-function toggleScreenShare() {
+function toggleLiveScreen() {
   if (!hasNative() || !window.AndroidJarvis.startScreenShare) {
-    addMsg("bot", "🖥️ Live Screen Share SAURABH JARVIS Android App mein chalta hai Boss!");
+    document.getElementById("liveCaption").textContent = "Screen Share ke liye SAURABH JARVIS Android App use karo Boss!";
     return;
   }
   if (screenShareActive) window.AndroidJarvis.stopScreenShare();
   else window.AndroidJarvis.startScreenShare();
+}
+
+window.onJarvisScreenState = (active) => {
+  screenShareActive = !!active;
+  document.getElementById("liveScreenBtn").classList.toggle("active", screenShareActive);
+  if (screenShareActive) startVideoFrameLoop();
+  else if (!liveCamStream && videoFrameTimer) { clearInterval(videoFrameTimer); videoFrameTimer = null; }
+};
+
+function startVideoFrameLoop() {
+  if (videoFrameTimer) clearInterval(videoFrameTimer);
+  const vid = document.getElementById("liveCamPreview");
+  const canvas = document.getElementById("frameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  videoFrameTimer = setInterval(() => {
+    if (!liveWs || liveWs.readyState !== WebSocket.OPEN) return;
+    if (screenShareActive && hasNative() && window.AndroidJarvis.captureScreenNow) {
+      const b64 = window.AndroidJarvis.captureScreenNow();
+      if (b64 && b64.length > 100) {
+        liveWs.send(JSON.stringify({ realtimeInput: { video: { data: b64, mimeType: "image/jpeg" } } }));
+      }
+    } else if (liveCamStream && vid.readyState >= 2) {
+      canvas.width = 480;
+      canvas.height = Math.round((vid.videoHeight / (vid.videoWidth || 1)) * 480) || 640;
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      const b64 = canvas.toDataURL("image/jpeg", 0.65).split(",")[1];
+      liveWs.send(JSON.stringify({ realtimeInput: { video: { data: b64, mimeType: "image/jpeg" } } }));
+    }
+  }, 1200);
+}
+
+function stopLiveSession() {
+  document.getElementById("liveOverlay").classList.add("hidden");
+  stopQueuedAudio();
+  stopMicStreaming();
+  if (videoFrameTimer) { clearInterval(videoFrameTimer); videoFrameTimer = null; }
+  if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+  if (liveCamStream) { liveCamStream.getTracks().forEach((t) => t.stop()); liveCamStream = null; }
+  document.getElementById("liveCamPreview").classList.add("hidden");
+  document.getElementById("liveCamBtn").classList.remove("active");
+  if (liveWs) { try { liveWs.close(1000); } catch (_) {} liveWs = null; }
+}
+
+async function runLiveTool(name, args) {
+  if (name === "control_torch" && hasNative()) return window.AndroidJarvis.toggleTorch(!!args.on);
+  if (name === "play_media" && hasNative()) return window.AndroidJarvis.playMedia(args.query || "Hindi Bhajan");
+  if (name === "open_app" && hasNative()) return window.AndroidJarvis.openApp(args.name || "");
+  if (name === "make_call" && hasNative()) return window.AndroidJarvis.makeCall(args.phone || "");
+  if (name === "save_memory") {
+    const { error } = await sb.from("jarvis_memory").insert([{ category: args.category || "personal", fact: args.fact }]);
+    if (!error) { loadBrainData(); return "Memory saved!"; }
+    return "Memory save requires Supabase login in Settings.";
+  }
+  if (name === "add_reminder") {
+    const { error } = await sb.from("jarvis_reminders").insert([{ title: args.title, due_text: args.due_text || "Soon", status: "pending" }]);
+    if (!error) { loadBrainData(); return "Reminder saved!"; }
+    return "Reminder save requires Supabase login in Settings.";
+  }
+  return "Action completed.";
+}
+
+// --- SMART AUTO-MODEL ROUTER FOR TEXT CHAT ---
+function pickModelsForQuery(text, hasImg) {
+  const t = (text || "").toLowerCase();
+  const isHeavy = hasImg || t.length > 140 || /code|script|plan|report|excel|sheet|email|strategy|analysis|business|compare/.test(t);
+  if (isHeavy) {
+    return [
+      { name: "gemini-4-hydrogen", label: "4-Hydrogen" },
+      { name: "gemini-3.8-flash", label: "3.8-Flash", thinking: "low" },
+      { name: "gemini-3.5-flash-lite", label: "3.5-Lite" }
+    ];
+  }
+  return [
+    { name: "gemini-3.5-flash-lite", label: "3.5-Lite" },
+    { name: "gemini-3.8-flash", label: "3.8-Flash", thinking: "low" }
+  ];
+}
+
+async function callSmartGemini(payload, text, hasImg) {
+  const key = (localStorage.getItem("jarvis_gemini_key") || "").trim();
+  if (!key) throw new Error("NO_KEY");
+  const models = pickModelsForQuery(text, hasImg);
+  let lastErr = null;
+
+  for (const mod of models) {
+    document.getElementById("modelTag").textContent = mod.label;
+    const body = JSON.parse(JSON.stringify(payload));
+    if (mod.thinking) {
+      body.generationConfig = body.generationConfig || {};
+      body.generationConfig.thinkingConfig = { thinkingLevel: mod.thinking };
+    }
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${mod.name}:generateContent?key=${encodeURIComponent(key)}`;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 18000);
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        }
+        const errTxt = await res.text();
+        if (res.status === 429 || res.status === 503) {
+          await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+          continue;
+        }
+        lastErr = new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+        break;
+      } catch (e) {
+        clearTimeout(timer);
+        lastErr = e;
+        await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastErr || new Error("All models busy");
+}
+
+function tryInstantNative(msg) {
+  if (!hasNative()) return null;
+  const m = msg.toLowerCase();
+  if ((m.includes("torch") || m.includes("टॉर्च")) && (m.includes("off") || m.includes("band") || m.includes("बंद"))) return window.AndroidJarvis.toggleTorch(false);
+  if ((m.includes("torch") || m.includes("टॉर्च")) && (m.includes("on") || m.includes("chalu") || m.includes("ऑन"))) return window.AndroidJarvis.toggleTorch(true);
+  if (m.includes("bhajan") || m.includes("भजन") || m.includes("chalisa") || m.includes("चालीसा")) return window.AndroidJarvis.playMedia(msg);
+  return null;
+}
+
+async function sendMessage() {
+  const inp = document.getElementById("userInput");
+  const text = inp.value.trim();
+  if (!text && !pendingImageB64) return;
+  inp.value = "";
+  updateDockButtons();
+
+  addMsg("user", text || "📷 Photo", pendingImageB64 ? "data:image/jpeg;base64," + pendingImageB64 : null);
+
+  if (!pendingImageB64) {
+    const instant = tryInstantNative(text);
+    if (instant) { addMsg("bot", "⚡ " + instant); return; }
+  }
+
+  const thinkingEl = addMsg("bot", "⏳ Thinking...");
+  const sysPrompt = `You are SAURABH JARVIS (Personal & Business AI Assistant for Saurabh Choudhary, Saurabh Automates & Sarban Agro Vision, Sangaria). Reply in crisp, warm Hinglish. Address user as "Boss".
+Context: Memories=${JSON.stringify(cachedMemories.slice(0, 10))}, Reminders=${JSON.stringify(cachedReminders.slice(0, 8))}, Inquiries=${JSON.stringify(cachedInquiries.slice(0, 5))}.
+If phone/business action needed, append <ACTION>{"type":"torch"|"open_app"|"play_media"|"call"|"save_memory"|"add_reminder",...}</ACTION>.`;
+
+  const parts = [{ text: text || "Explain this photo Boss." }];
+  const hasImg = !!pendingImageB64;
+  if (pendingImageB64) { parts.push({ inline_data: { mime_type: "image/jpeg", data: pendingImageB64 } }); pendingImageB64 = null; }
+
+  chatHistory.push({ role: "user", parts });
+  if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
+
+  try {
+    const raw = await callSmartGemini({ system_instruction: { parts: [{ text: sysPrompt }] }, contents: chatHistory }, text, hasImg);
+    let reply = raw;
+    const match = raw.match(/<ACTION>([\s\S]*?)<\/ACTION>/);
+    if (match) {
+      reply = raw.replace(/<ACTION>[\s\S]*?<\/ACTION>/, "").trim();
+      try {
+        const act = JSON.parse(match[1]);
+        const note = await runLiveTool(
+          act.type === "torch" ? "control_torch" : act.type,
+          act
+        );
+        if (note) reply += "\n\n⚡ " + note;
+      } catch (_) {}
+    }
+    chatHistory.push({ role: "model", parts: [{ text: reply }] });
+    thinkingEl.querySelector("div").textContent = reply || "Ji Boss!";
+  } catch (err) {
+    if (err.message === "NO_KEY") {
+      thinkingEl.querySelector("div").textContent = "⚙️ Settings mein Gemini API Key save karo Boss!";
+      openSettings();
+    } else {
+      thinkingEl.querySelector("div").textContent = "⚠️ Error: " + err.message;
+    }
+  }
 }
 
 function toggleBgVoice() {
@@ -576,49 +815,23 @@ function toggleBgVoice() {
     addMsg("bot", "⚡ Alert Mode sirf Native Android App mein chalta hai Boss!");
     return;
   }
-  if (liveMode) closeLiveMode();
   const running = window.AndroidJarvis.isBackgroundVoiceRunning();
   const btn = document.getElementById("bgBtn");
   if (running) {
-    const res = window.AndroidJarvis.stopBackgroundVoice();
-    btn.classList.remove("alert-on");
-    btn.textContent = "⚡ Alert";
-    addMsg("bot", res);
+    addMsg("bot", window.AndroidJarvis.stopBackgroundVoice());
+    btn.classList.remove("alert-on"); btn.textContent = "⚡ Alert";
   } else {
-    const res = window.AndroidJarvis.startBackgroundVoice();
-    btn.classList.add("alert-on");
-    btn.textContent = "⚡ ON";
-    addMsg("bot", res);
-    speakText("Alert mode on hai Boss. Ab kabhi bhi Hey Jarvis bolna.");
+    addMsg("bot", window.AndroidJarvis.startBackgroundVoice());
+    btn.classList.add("alert-on"); btn.textContent = "⚡ ON";
   }
-}
-
-function toggleMic() {
-  pauseBgIfRunning();
-  if (hasNative() && typeof window.AndroidJarvis.startListening === "function") {
-    window.AndroidJarvis.startListening();
-    return;
-  }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { addMsg("bot", "Type karke bhejo ya Android App use karo Boss."); return; }
-  const rec = new SR();
-  rec.lang = "hi-IN";
-  rec.onstart = () => window.onJarvisMicState(true);
-  rec.onend = () => window.onJarvisMicState(false);
-  rec.onresult = (e) => window.onJarvisVoiceInput(e.results[0][0].transcript);
-  rec.start();
 }
 
 function onPhotoPicked(ev) {
   const file = ev.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    pendingImageB64 = reader.result.split(",")[1];
-    addMsg("user", "📷 Photo attached", reader.result);
-    if (liveMode) sendMessage("Is photo ko dekh kar batao Boss.");
-  };
-  reader.readAsDataURL(file);
+  const r = new FileReader();
+  r.onload = () => { pendingImageB64 = r.result.split(",")[1]; addMsg("user", "📷 Photo ready — poochho Boss!", r.result); };
+  r.readAsDataURL(file);
 }
 
 function switchTab(tab) {
@@ -628,244 +841,26 @@ function switchTab(tab) {
   });
 }
 
-function addMsg(role, text, imgSrc = null, linkObj = null) {
+function addMsg(role, text, imgSrc = null) {
   const hero = document.getElementById("heroBox");
   if (hero) hero.classList.add("hidden");
   const box = document.getElementById("chatView");
   const div = document.createElement("div");
   div.className = "msg " + role;
-  if (imgSrc) {
-    const im = document.createElement("img");
-    im.src = imgSrc; im.className = "thumb"; div.appendChild(im);
-  }
-  const span = document.createElement("div");
-  span.textContent = text;
-  div.appendChild(span);
-  if (linkObj) {
-    const a = document.createElement("a");
-    a.className = "action-badge"; a.href = linkObj.url; a.target = "_blank"; a.textContent = linkObj.label;
-    div.appendChild(a);
-  }
+  if (imgSrc) { const im = document.createElement("img"); im.src = imgSrc; im.className = "thumb"; div.appendChild(im); }
+  const span = document.createElement("div"); span.textContent = text; div.appendChild(span);
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
+  return div;
 }
 
-function quickSend(txt) {
-  document.getElementById("userInput").value = txt;
-  sendMessage();
-}
-
-function tryInstantNative(msg) {
-  if (!hasNative()) return null;
-  const m = msg.toLowerCase();
-  if ((m.includes("torch") || m.includes("flash") || m.includes("टॉर्च")) && (m.includes("off") || m.includes("band") || m.includes("बंद"))) return window.AndroidJarvis.toggleTorch(false);
-  if ((m.includes("torch") || m.includes("flash") || m.includes("टॉर्च")) && (m.includes("on") || m.includes("chalu") || m.includes("jala") || m.includes("ऑन"))) return window.AndroidJarvis.toggleTorch(true);
-  if (m.includes("bhajan") || m.includes("भजन") || m.includes("chalisa") || m.includes("चालीसा")) return window.AndroidJarvis.playMedia(msg);
-  if (m.includes("volume up") || m.includes("awaaz badhao")) return window.AndroidJarvis.adjustVolume("up");
-  if (m.includes("volume down") || m.includes("awaaz kam")) return window.AndroidJarvis.adjustVolume("down");
-  return null;
-}
-
-async function callGeminiWithFallback(payload) {
-  const key = localStorage.getItem("jarvis_gemini_key") || "";
-  if (!key) throw new Error("NO_KEY");
-
-  const models = [
-    { name: "gemini-3.5-flash-lite", thinking: null },
-    { name: "gemini-3.8-flash", thinking: "low" }
-  ];
-
-  let lastErr = null;
-  for (const mod of models) {
-    const body = JSON.parse(JSON.stringify(payload));
-    if (mod.thinking) {
-      body.generationConfig = body.generationConfig || {};
-      body.generationConfig.thinkingConfig = { thinkingLevel: mod.thinking };
-    }
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${mod.name}:generateContent?key=${encodeURIComponent(key)}`;
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 20000);
-      try {
-        const res = await fetch(url, {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body), signal: ctrl.signal
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        }
-        if (res.status === 429 || res.status === 503) {
-          await new Promise((r) => setTimeout(r, 1200 * Math.pow(2, attempt)));
-          continue;
-        }
-        lastErr = new Error(`HTTP ${res.status}`);
-        break;
-      } catch (e) {
-        clearTimeout(timer);
-        lastErr = e;
-        await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
-      }
-    }
-  }
-  throw lastErr || new Error("Gemini busy");
-}
-
-async function sendMessage(overrideText = null) {
-  const inp = document.getElementById("userInput");
-  const text = (overrideText !== null ? overrideText : inp.value).trim();
-  if (!text && !pendingImageB64) return;
-  inp.value = "";
-  updateDockButtons();
-
-  let screenFrame = null;
-  if (!pendingImageB64 && screenShareActive && hasNative() && window.AndroidJarvis.captureScreenNow) {
-    const cap = window.AndroidJarvis.captureScreenNow();
-    if (cap && cap.length > 100) screenFrame = cap;
-  }
-
-  addMsg("user", text || "📷 Screen check", screenFrame ? "data:image/jpeg;base64," + screenFrame : null);
-
-  if (!pendingImageB64 && !screenFrame) {
-    const instant = tryInstantNative(text);
-    if (instant) {
-      addMsg("bot", "⚡ " + instant);
-      speakText(instant);
-      return;
-    }
-  }
-
-  if (liveMode) setLiveVisual("thinking", "Soch raha hoon Boss...");
-
-  const appsList = hasNative() && window.AndroidJarvis.listInstalledApps ? window.AndroidJarvis.listInstalledApps() : "[]";
-  const sysPrompt = `You are SAURABH JARVIS, the ultra-pro personal & business AI assistant of Saurabh Choudhary (Saurabh Automates & Sarban Agro Vision, Sangaria, Rajasthan).
-Speak in warm, crisp, natural Hinglish (2-3 short sentences max so it sounds super natural like Gemini Live). Address user as "Boss".
-Live Context:
-- Time: ${new Date().toLocaleString("en-IN")}
-- Memories: ${JSON.stringify(cachedMemories.slice(0, 15))}
-- Reminders: ${JSON.stringify(cachedReminders.slice(0, 10))}
-- Agency Inquiries: ${JSON.stringify(cachedInquiries.slice(0, 5))}
-- Sales Leads: ${JSON.stringify(cachedLeads.slice(0, 5))}
-- Installed Apps: ${appsList.slice(0, 1500)}
-
-For phone/business actions, append ONE JSON block at the end: <ACTION>{...}</ACTION>
-Actions:
-- {"type":"torch","on":true/false}
-- {"type":"volume","direction":"up"|"down"|"mute"}
-- {"type":"open_app","name":"WhatsApp"}
-- {"type":"play_media","query":"Hanuman Chalisa bhajan"}
-- {"type":"call","phone":"+918005613533"}
-- {"type":"alarm","hour":7,"minute":30,"label":"Office"}
-- {"type":"save_memory","category":"personal","fact":"..."}
-- {"type":"add_reminder","title":"...","due_text":"..."}
-- {"type":"create_sheet","title":"...","headers":["A","B"],"rows":[["1","2"]]}
-- {"type":"draft_email","to":"...","subject":"...","body":"..."}`;
-
-  const userParts = [{ text: text || "Screen dekh kar batao Boss." }];
-  const imgToSend = pendingImageB64 || screenFrame;
-  if (imgToSend) {
-    userParts.push({ inline_data: { mime_type: "image/jpeg", data: imgToSend } });
-    pendingImageB64 = null;
-  }
-
-  chatHistory.push({ role: "user", parts: userParts });
-  if (chatHistory.length > 10) chatHistory = chatHistory.slice(-10);
-
-  try {
-    const raw = await callGeminiWithFallback({
-      system_instruction: { parts: [{ text: sysPrompt }] },
-      contents: chatHistory
-    });
-
-    let reply = raw;
-    let linkObj = null;
-    const match = raw.match(/<ACTION>([\s\S]*?)<\/ACTION>/);
-    if (match) {
-      reply = raw.replace(/<ACTION>[\s\S]*?<\/ACTION>/, "").trim();
-      try {
-        const act = JSON.parse(match[1]);
-        const res = await executeAction(act);
-        if (res?.note) reply += "\n\n" + res.note;
-        if (res?.link) linkObj = res.link;
-      } catch (e) {}
-    }
-
-    chatHistory.push({ role: "model", parts: [{ text: reply }] });
-    addMsg("bot", reply || "Ji Boss!", null, linkObj);
-    speakText(reply);
-  } catch (err) {
-    if (err.message === "NO_KEY") {
-      if (liveMode) closeLiveMode();
-      addMsg("bot", "⚙️ Pehle upar Settings mein apni Gemini API Key save karo Boss!");
-      openSettings();
-    } else {
-      const em = "Network busy hai Boss, dobara boliye.";
-      addMsg("bot", "⚠️ " + em + " (" + err.message + ")");
-      if (liveMode) speakText(em);
-    }
-  }
-}
-
-async function executeAction(act) {
-  if (!act || !act.type) return null;
-  if (act.type === "torch" && hasNative()) return { note: "🔦 " + window.AndroidJarvis.toggleTorch(!!act.on) };
-  if (act.type === "volume" && hasNative() && window.AndroidJarvis.adjustVolume) return { note: "🔊 " + window.AndroidJarvis.adjustVolume(act.direction || "up") };
-  if (act.type === "open_app" && hasNative()) return { note: "📱 " + window.AndroidJarvis.openApp(act.name || "") };
-  if (act.type === "play_media" && hasNative()) return { note: "🎵 " + window.AndroidJarvis.playMedia(act.query || "Hindi Bhajan") };
-  if (act.type === "call" && hasNative()) return { note: "📞 " + window.AndroidJarvis.makeCall(act.phone || "") };
-  if (act.type === "alarm" && hasNative()) return { note: "⏰ " + window.AndroidJarvis.setAlarm(Number(act.hour || 7), Number(act.minute || 0), act.label || "JARVIS") };
-  if (act.type === "save_memory") {
-    const { error } = await sb.from("jarvis_memory").insert([{ category: act.category || "general", fact: act.fact }]);
-    if (!error) { loadBrainData(); return { note: "🧠 Memory save ho gayi!" }; }
-  }
-  if (act.type === "add_reminder") {
-    const { error } = await sb.from("jarvis_reminders").insert([{ title: act.title, due_text: act.due_text || "Soon", status: "pending" }]);
-    if (!error) {
-      loadBrainData();
-      const waUrl = `https://wa.me/${WA_PERSONAL}?text=${encodeURIComponent("⏰ JARVIS Reminder: " + act.title + " (" + (act.due_text || "") + ")")}`;
-      return { note: "⏰ Reminder save ho gaya!", link: { label: "📲 Send to My WhatsApp", url: waUrl } };
-    }
-  }
-  if ((act.type === "create_sheet" || act.type === "draft_email") && localStorage.getItem("jarvis_bridge_url")) {
-    try {
-      const r = await fetch(localStorage.getItem("jarvis_bridge_url"), { method: "POST", body: JSON.stringify(act) });
-      const j = await r.json();
-      if (j.url) return { note: "📊 Google Sheet ban gayi!", link: { label: "Open Sheet →", url: j.url } };
-      return { note: "✅ Google Workspace action done!" };
-    } catch (e) { return { note: "⚠️ Bridge error: " + e.message }; }
-  }
-  return null;
-}
-
-async function loadBrainData() {
-  const { data: mems } = await sb.from("jarvis_memory").select("*").order("created_at", { ascending: false }).limit(30);
-  const { data: rems } = await sb.from("jarvis_reminders").select("*").order("created_at", { ascending: false }).limit(20);
-  const { data: inqs } = await sb.from("agency_inquiries").select("*").order("created_at", { ascending: false }).limit(10);
-  const { data: leads } = await sb.from("sales_leads").select("*").order("created_at", { ascending: false }).limit(10);
-
-  cachedMemories = mems || []; cachedReminders = rems || [];
-  cachedInquiries = inqs || []; cachedLeads = leads || [];
-  document.getElementById("memCount").textContent = cachedMemories.length;
-  document.getElementById("remCount").textContent = cachedReminders.length;
-
-  document.getElementById("memView").innerHTML = cachedMemories.length
-    ? cachedMemories.map((m) => `<div class="card"><div class="card-title">🧠 ${m.category || "Memory"}</div><div>${m.fact}</div></div>`).join("")
-    : `<div class="card">Memory sync ke liye Settings mein Supabase login check karo.</div>`;
-
-  document.getElementById("remView").innerHTML = cachedReminders.length
-    ? cachedReminders.map((r) => `<div class="card"><div class="card-title">⏰ ${r.title}</div><div class="card-sub">${r.due_text || ""} • ${r.status || "pending"}</div></div>`).join("")
-    : `<div class="card">Koi pending reminder nahi hai Boss.</div>`;
-}
-
-function togglePassEye() {
-  const el = document.getElementById("setPass");
-  el.type = el.type === "password" ? "text" : "password";
-}
+function quickSend(txt) { document.getElementById("userInput").value = txt; sendMessage(); }
+function togglePassEye() { const el = document.getElementById("setPass"); el.type = el.type === "password" ? "text" : "password"; }
 
 function openSettings() {
   document.getElementById("setGeminiKey").value = localStorage.getItem("jarvis_gemini_key") || "";
   document.getElementById("setBridgeUrl").value = localStorage.getItem("jarvis_bridge_url") || "";
+  document.getElementById("setVoice").value = localStorage.getItem("jarvis_voice") || "Puck";
   document.getElementById("settingsMsg").textContent = "";
   document.getElementById("settingsModal").classList.remove("hidden");
 }
@@ -874,22 +869,36 @@ function closeSettings() { document.getElementById("settingsModal").classList.ad
 async function saveSettings() {
   const k = document.getElementById("setGeminiKey").value.trim();
   const b = document.getElementById("setBridgeUrl").value.trim();
+  const v = document.getElementById("setVoice").value;
   const email = document.getElementById("setEmail").value.trim();
   const pass = document.getElementById("setPass").value.trim();
   if (k) localStorage.setItem("jarvis_gemini_key", k);
   if (b) localStorage.setItem("jarvis_bridge_url", b);
+  localStorage.setItem("jarvis_voice", v);
   const msgEl = document.getElementById("settingsMsg");
   msgEl.textContent = "Saving...";
   if (email && pass) {
     const { error } = await sb.auth.signInWithPassword({ email, password: pass });
-    if (error) {
-      msgEl.textContent = "✅ Gemini Key saved! (Supabase password mismatch: " + error.message + ")";
-      return;
-    }
+    if (error) { msgEl.textContent = "✅ Gemini Key saved! (Supabase: " + error.message + ")"; return; }
   }
   await loadBrainData();
-  msgEl.textContent = "✅ Saved & Brain Synced!";
+  msgEl.textContent = "✅ Saved! Ab ✦ Live dabao Boss!";
   setTimeout(closeSettings, 650);
+}
+
+async function loadBrainData() {
+  const { data: mems } = await sb.from("jarvis_memory").select("*").order("created_at", { ascending: false }).limit(25);
+  const { data: rems } = await sb.from("jarvis_reminders").select("*").order("created_at", { ascending: false }).limit(20);
+  const { data: inqs } = await sb.from("agency_inquiries").select("*").order("created_at", { ascending: false }).limit(10);
+  cachedMemories = mems || []; cachedReminders = rems || []; cachedInquiries = inqs || [];
+  document.getElementById("memCount").textContent = cachedMemories.length;
+  document.getElementById("remCount").textContent = cachedReminders.length;
+  document.getElementById("memView").innerHTML = cachedMemories.length
+    ? cachedMemories.map((m) => `<div class="card"><div class="card-title">🧠 ${m.category || "Memory"}</div><div>${m.fact}</div></div>`).join("")
+    : `<div class="card">Memory sync ke liye Settings mein Supabase login check karo.</div>`;
+  document.getElementById("remView").innerHTML = cachedReminders.length
+    ? cachedReminders.map((r) => `<div class="card"><div class="card-title">⏰ ${r.title}</div><div class="card-sub">${r.due_text || ""}</div></div>`).join("")
+    : `<div class="card">Koi pending reminder nahi hai Boss.</div>`;
 }
 
 (async function init() {
