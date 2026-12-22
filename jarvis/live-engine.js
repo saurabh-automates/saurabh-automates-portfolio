@@ -1,11 +1,13 @@
-// SAURABH JARVIS — Modular Gemini Live Voice & Vision Engine (v6.1)
-// Dedicated module: 48kHz->16kHz PCM resampler + 24kHz gapless playback + auto-fallback
+// SAURABH JARVIS — Modular Gemini Live Voice & Vision Engine (v6.2 Mic-Fix)
+// Fixes: Persistent audio graph refs (no Chrome GC kill) + click-gesture mic + High VAD + TX counter
 
 window.JarvisLive = (() => {
-  const LIVE_MODELS = ["gemini-live-1", "gemini-3.8-live"];
+  const LIVE_MODELS = ["gemini-live-1", "gemini-4-live", "gemini-3.8-live"];
   let ws = null, modelIdx = 0, isLive = false, setupDone = false;
-  let micCtx = null, playCtx = null, micStream = null, processor = null;
+  let micCtx = null, playCtx = null, micStream = null;
+  let micSource = null, processor = null, silentGain = null; // Module-level refs so Chrome GC never kills mic
   let videoStream = null, videoTimer = null, nextPlayTime = 0, activeSources = [];
+  let txCount = 0, peakVol = 0, lastLogTs = 0, hwRate = 16000;
   let callbacks = {};
 
   function log(msg) {
@@ -16,7 +18,6 @@ window.JarvisLive = (() => {
     if (callbacks.onStatus) callbacks.onStatus(state, text);
   }
 
-  // Convert any hardware sample rate (48kHz / 44.1kHz) cleanly to 16kHz Int16 PCM
   function downsampleTo16k(input, inRate) {
     if (inRate === 16000) {
       const out = new Int16Array(input.length);
@@ -81,39 +82,49 @@ window.JarvisLive = (() => {
     src.onended = () => { activeSources = activeSources.filter(x => x !== src); };
   }
 
-  async function startMic() {
+  async function initMicImmediately() {
     try {
       micStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
       });
-      const source = micCtx.createMediaStreamSource(micStream);
+      await micCtx.resume();
+      hwRate = micCtx.sampleRate;
+      micSource = micCtx.createMediaStreamSource(micStream);
       processor = micCtx.createScriptProcessor(4096, 1, 1);
-      const silentGain = micCtx.createGain();
+      silentGain = micCtx.createGain();
       silentGain.gain.value = 0;
 
-      const hwRate = micCtx.sampleRate;
-      log(`Mic ON (${hwRate}Hz -> 16kHz)`);
-
       processor.onaudioprocess = (e) => {
-        if (!ws || ws.readyState !== WebSocket.OPEN || !setupDone) return;
+        if (!isLive) return;
         const input = e.inputBuffer.getChannelData(0);
         let sumSq = 0;
         for (let i = 0; i < input.length; i++) sumSq += input[i] * input[i];
-        const level = Math.min(100, Math.round(Math.sqrt(sumSq / input.length) * 400));
+        const level = Math.min(100, Math.round(Math.sqrt(sumSq / input.length) * 500));
+        if (level > peakVol) peakVol = level;
         if (callbacks.onMicLevel) callbacks.onMicLevel(level);
 
-        const pcm16 = downsampleTo16k(input, hwRate);
-        ws.send(JSON.stringify({
-          realtimeInput: {
-            audio: { data: bufferToBase64(pcm16.buffer), mimeType: "audio/pcm;rate=16000" }
+        if (ws && ws.readyState === WebSocket.OPEN && setupDone) {
+          const pcm16 = downsampleTo16k(input, hwRate);
+          ws.send(JSON.stringify({
+            realtimeInput: {
+              audio: { data: bufferToBase64(pcm16.buffer), mimeType: "audio/pcm;rate=16000" }
+            }
+          }));
+          txCount++;
+          const now = Date.now();
+          if (now - lastLogTs > 800) {
+            log(`Mic ${hwRate}Hz->16k | TX: ${txCount} | Vol: ${peakVol}%`);
+            peakVol = 0; lastLogTs = now;
           }
-        }));
+        }
       };
-      source.connect(processor);
+
+      micSource.connect(processor);
       processor.connect(silentGain);
       silentGain.connect(micCtx.destination);
+      log(`Mic Ready (${hwRate}Hz -> 16kHz)`);
     } catch (err) {
-      log("Mic error: " + err.message + " (Test Voice button use karo)");
+      log("Mic blocked: " + err.message);
     }
   }
 
@@ -135,6 +146,12 @@ window.JarvisLive = (() => {
             responseModalities: ["AUDIO"],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
           },
+          realtimeInputConfig: {
+            automaticActivityDetection: {
+              startOfSpeechSensitivity: "START_SENSITIVITY_HIGH",
+              endOfSpeechSensitivity: "END_SENSITIVITY_HIGH"
+            }
+          },
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           systemInstruction: {
@@ -154,16 +171,16 @@ window.JarvisLive = (() => {
         if (msg.setupComplete) {
           setupDone = true;
           setStatus("live", model);
-          log(`Setup OK (${model}) — Greeting...`);
-          await startMic();
-          sendText("Haan Boss, main live hoon, batao kya kaam hai? Sirf yahi ek chhoti line bolo.");
+          log(`LIVE (${model}) — Boliye Boss!`);
+          if (micCtx && micCtx.state === "suspended") micCtx.resume();
+          sendText("Haan Boss, main sun raha hoon, boliye! Sirf yahi ek chhoti line bolo.");
           return;
         }
         const sc = msg.serverContent;
         if (!sc) return;
         if (sc.interrupted) {
           stopPlayback();
-          log("Interrupted (Barge-in)");
+          log("Barge-in detected");
         }
         if (sc.inputTranscription?.text && callbacks.onUserText) {
           callbacks.onUserText(sc.inputTranscription.text);
@@ -191,7 +208,7 @@ window.JarvisLive = (() => {
       log(`WS closed (${ev.code}) ${ev.reason || ""}`);
       if (isLive && !setupDone && modelIdx < LIVE_MODELS.length - 1) {
         modelIdx++;
-        log("Auto-fallback -> " + LIVE_MODELS[modelIdx]);
+        log("Fallback -> " + LIVE_MODELS[modelIdx]);
         connectSocket(apiKey);
       } else if (isLive) {
         setStatus("error", `Closed (${ev.code}): ${ev.reason || "Check API key"}`);
@@ -199,14 +216,15 @@ window.JarvisLive = (() => {
     };
   }
 
-  function start(apiKey, cbs = {}) {
+  async function start(apiKey, cbs = {}) {
     if (!apiKey) return alert("Pehle Settings mein Gemini API Key save karo!");
     stop();
     callbacks = cbs;
     isLive = true;
     modelIdx = 0;
+    txCount = 0;
 
-    // Unlock BOTH AudioContexts synchronously inside click event (Chrome mobile fix)
+    // Unlock BOTH AudioContexts + Mic immediately inside user click gesture
     const AC = window.AudioContext || window.webkitAudioContext;
     micCtx = new AC();
     playCtx = new AC({ sampleRate: 24000 });
@@ -214,13 +232,13 @@ window.JarvisLive = (() => {
     playCtx.resume();
     nextPlayTime = playCtx.currentTime;
 
-    connectSocket(apiKey);
+    await initMicImmediately();
+    if (isLive) connectSocket(apiKey);
   }
 
   function sendText(text) {
     if (ws && ws.readyState === WebSocket.OPEN && setupDone) {
       ws.send(JSON.stringify({ realtimeInput: { text } }));
-      log("Sent text ping");
     }
   }
 
@@ -257,6 +275,8 @@ window.JarvisLive = (() => {
     isLive = false; setupDone = false;
     stopPlayback(); stopVision();
     if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
+    if (micSource) { try { micSource.disconnect(); } catch (e) {} micSource = null; }
+    if (silentGain) { try { silentGain.disconnect(); } catch (e) {} silentGain = null; }
     if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
     if (ws) { try { ws.close(); } catch (e) {} ws = null; }
     if (micCtx) { try { micCtx.close(); } catch (e) {} micCtx = null; }
