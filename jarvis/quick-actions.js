@@ -1,5 +1,4 @@
-// SAURABH JARVIS — Module 1: 1-Tap Quick Action Bar + Permissions Hub (v6.5)
-// Adds: Bubble ON/OFF, Refresh, Open Any App, Torch, Bhajan (App), Leads, Reminders, Permissions Hub
+// SAURABH JARVIS — Module 1: Quick Action Bar + 24/7 Wake-Word + Permissions Hub (v6.6)
 
 (() => {
   function initQuickActions() {
@@ -24,6 +23,7 @@
         cursor: pointer; white-space: nowrap; transition: 0.15s;
       }
       .q-chip:active, .q-chip.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+      .q-chip.wake-on { background: #16a34a; border-color: #4ade80; color: #fff; }
       #chatMicBtn {
         background: #1e293b; color: #38bdf8; border: 1px solid #334155;
         border-radius: 12px; padding: 0 13px; font-size: 17px; flex-shrink: 0;
@@ -59,7 +59,6 @@
       chat.scrollTop = chat.scrollHeight;
     }
 
-    // Permissions Hub Modal
     const permModal = document.createElement("div");
     permModal.id = "permModal";
     permModal.innerHTML = `
@@ -80,26 +79,50 @@
     permModal.querySelectorAll("[data-p]").forEach(btn => {
       btn.onclick = () => {
         if (window.AndroidJarvis?.openPermissionSettings) window.AndroidJarvis.openPermissionSettings(btn.dataset.p);
-        else showLocalNote("Permissions Hub phone ke v4.1-PRO APK mein khulta hai Boss!");
+        else showLocalNote("Permissions Hub phone ke v4.2-PRO APK mein khulta hai Boss!");
       };
     });
     document.getElementById("closePermModal").onclick = () => { permModal.style.display = "none"; };
 
-    let torchOn = false;
+    let wakeOn = false;
     let bubbleOn = false;
+    let torchOn = false;
     const actions = [
+      {
+        label: "🎤 24/7 Hey Jarvis",
+        run: (btn) => {
+          if (!window.AndroidJarvis?.startWakeWord) return showLocalNote("24/7 Wake-Word sirf v4.2-PRO APK mein chalta hai Boss!");
+          if (!wakeOn) {
+            const ok = window.AndroidJarvis.startWakeWord();
+            if (ok) {
+              wakeOn = true;
+              btn.classList.add("wake-on");
+              btn.textContent = "🟢 Hey Jarvis ON";
+              showLocalNote("24/7 Offline 'Hey Jarvis' ON! Pehli baar model load hone mein 5 sec lagenge. Phir screen off ho ya dusra app, 'Hey Jarvis' bolte hi khul jayega!");
+            } else {
+              showLocalNote("Pehle Mic permission Allow karo Boss!");
+            }
+          } else {
+            window.AndroidJarvis.stopWakeWord();
+            wakeOn = false;
+            btn.classList.remove("wake-on");
+            btn.textContent = "🎤 24/7 Hey Jarvis";
+            showLocalNote("24/7 'Hey Jarvis' OFF kar diya hai Boss!");
+          }
+        }
+      },
       {
         label: "🫧 Bubble",
         run: (btn) => {
-          if (!window.AndroidJarvis?.startBubble) return showLocalNote("Bubble sirf v4.1-PRO APK mein chalta hai Boss!");
+          if (!window.AndroidJarvis?.startBubble) return showLocalNote("Bubble sirf APK mein chalta hai Boss!");
           if (!bubbleOn) {
             const ok = window.AndroidJarvis.startBubble();
-            if (ok) { bubbleOn = true; btn.classList.add("active"); btn.textContent = "🫧 Bubble ON"; showLocalNote("Floating Bubble ON! Ab kisi bhi app se 1-tap par JARVIS khulega."); }
-            else showLocalNote("Pehle 'Draw over other apps' permission allow karo Boss, phir Bubble dabao!");
+            if (ok) { bubbleOn = true; btn.classList.add("active"); btn.textContent = "🫧 Bubble ON"; showLocalNote("Floating Bubble ON!"); }
+            else showLocalNote("Pehle 'Draw over other apps' allow karo Boss!");
           } else {
             window.AndroidJarvis.stopBubble();
             bubbleOn = false; btn.classList.remove("active"); btn.textContent = "🫧 Bubble";
-            showLocalNote("Floating Bubble OFF kar diya hai Boss!");
+            showLocalNote("Floating Bubble OFF!");
           }
         }
       },
@@ -115,13 +138,10 @@
           if (window.AndroidJarvis?.openApp) {
             const r = window.AndroidJarvis.openApp(name);
             showLocalNote(r.startsWith("OK:") ? `Opening ${r.slice(3)} Boss!` : `App "${name}" nahi mila Boss.`);
-          } else showLocalNote("Open App feature phone APK par kaam karta hai Boss!");
+          } else showLocalNote("Open App phone APK par kaam karta hai Boss!");
         }
       },
-      {
-        label: "🔐 Permissions",
-        run: () => { permModal.style.display = "flex"; }
-      },
+      { label: "🔐 Permissions", run: () => { permModal.style.display = "flex"; } },
       {
         label: "🔦 Torch",
         run: (btn) => {
@@ -131,30 +151,18 @@
           if (window.AndroidJarvis?.toggleTorch) {
             window.AndroidJarvis.toggleTorch(torchOn);
             showLocalNote(torchOn ? "Torch ON kar di hai Boss!" : "Torch OFF kar di hai Boss!");
-          } else showLocalNote("Torch phone APK par kaam karti hai Boss!");
+          }
         }
       },
       {
         label: "🕉️ Bhajan",
         run: () => {
-          if (window.AndroidJarvis?.playYouTube) {
-            window.AndroidJarvis.playYouTube("Hanuman Chalisa Gulshan Kumar");
-            showLocalNote("YouTube App par Hanuman Chalisa chala raha hoon Boss!");
-          } else window.open("https://www.youtube.com/results?search_query=Hanuman+Chalisa", "_blank");
+          if (window.AndroidJarvis?.playYouTube) window.AndroidJarvis.playYouTube("Hanuman Chalisa Gulshan Kumar");
+          else window.open("https://www.youtube.com/results?search_query=Hanuman+Chalisa", "_blank");
         }
       },
-      {
-        label: "📋 Leads",
-        run: () => window.JarvisCloud?.showLeads ? window.JarvisCloud.showLeads() : showLocalNote("Business Cloud loading...")
-      },
-      {
-        label: "⏰ Reminders",
-        run: () => window.JarvisCloud?.showReminders ? window.JarvisCloud.showReminders() : showLocalNote("Business Cloud loading...")
-      },
-      {
-        label: "📊 Business Brief",
-        run: () => triggerChat("Sarban Agro Vision aur Saurabh Automates ke liye aaj ka 3-point smart action plan batao.")
-      },
+      { label: "📋 Leads", run: () => window.JarvisCloud?.showLeads?.() },
+      { label: "⏰ Reminders", run: () => window.JarvisCloud?.showReminders?.() },
       {
         label: "🧹 Clear",
         run: () => {
@@ -180,7 +188,6 @@
     const micBtn = document.createElement("button");
     micBtn.type = "button";
     micBtn.id = "chatMicBtn";
-    micBtn.title = "Bol kar likho";
     micBtn.textContent = "🎙️";
     chatForm.insertBefore(micBtn, sendBtn);
 
@@ -191,10 +198,7 @@
       rec.interimResults = false;
       rec.onstart = () => micBtn.classList.add("listening");
       rec.onend = () => micBtn.classList.remove("listening");
-      rec.onresult = (e) => {
-        const text = e.results?.[0]?.[0]?.transcript;
-        if (text) triggerChat(text);
-      };
+      rec.onresult = (e) => { const t = e.results?.[0]?.[0]?.transcript; if (t) triggerChat(t); };
       micBtn.onclick = () => { try { rec.start(); } catch (_) {} };
     } else {
       micBtn.onclick = () => document.getElementById("openLiveBtn")?.click();
