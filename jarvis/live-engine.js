@@ -1,11 +1,11 @@
-// SAURABH JARVIS — Modular Gemini Live Voice & Vision Engine (v6.2 Mic-Fix)
-// Fixes: Persistent audio graph refs (no Chrome GC kill) + click-gesture mic + High VAD + TX counter
+// SAURABH JARVIS — Modular Gemini Live Voice & Vision Engine (v6.3 Agent Tools)
+// Includes: 48kHz->16kHz resampler + Persistent GC-safe audio graph + High VAD + Live Function Calling
 
 window.JarvisLive = (() => {
   const LIVE_MODELS = ["gemini-live-1", "gemini-4-live", "gemini-3.8-live"];
   let ws = null, modelIdx = 0, isLive = false, setupDone = false;
   let micCtx = null, playCtx = null, micStream = null;
-  let micSource = null, processor = null, silentGain = null; // Module-level refs so Chrome GC never kills mic
+  let micSource = null, processor = null, silentGain = null;
   let videoStream = null, videoTimer = null, nextPlayTime = 0, activeSources = [];
   let txCount = 0, peakVol = 0, lastLogTs = 0, hwRate = 16000;
   let callbacks = {};
@@ -139,28 +139,30 @@ window.JarvisLive = (() => {
 
     ws.onopen = () => {
       log("WS open, sending setup...");
-      ws.send(JSON.stringify({
-        setup: {
-          model: `models/${model}`,
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
-          },
-          realtimeInputConfig: {
-            automaticActivityDetection: {
-              startOfSpeechSensitivity: "START_SENSITIVITY_HIGH",
-              endOfSpeechSensitivity: "END_SENSITIVITY_HIGH"
-            }
-          },
-          inputAudioTranscription: {},
-          outputAudioTranscription: {},
-          systemInstruction: {
-            parts: [{
-              text: "Tum SAURABH JARVIS ho — Saurabh Choudhary (Sarban Agro Vision, Sangaria, Rajasthan) ke smart personal & business AI assistant. Hamesha short, crisp, natural Hinglish/Hindi mein jawab do. Saurabh ko Boss ya Bhai bulao."
-            }]
+      const setupPayload = {
+        model: `models/${model}`,
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
+        },
+        realtimeInputConfig: {
+          automaticActivityDetection: {
+            startOfSpeechSensitivity: "START_SENSITIVITY_HIGH",
+            endOfSpeechSensitivity: "END_SENSITIVITY_HIGH"
           }
+        },
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+        systemInstruction: {
+          parts: [{
+            text: "Tum SAURABH JARVIS ho — Saurabh Choudhary (Sarban Agro Vision, Sangaria, Rajasthan) ke smart personal & business AI assistant. Hamesha short, crisp, natural Hinglish/Hindi mein jawab do. Saurabh ko Boss ya Bhai bulao. Jab user torch, bhajan/YouTube, volume, reminder ya leads bole, toh turant apna tool call karo."
+          }]
         }
-      }));
+      };
+      if (window.JarvisLiveTools?.declarations?.length) {
+        setupPayload.tools = [{ functionDeclarations: window.JarvisLiveTools.declarations }];
+      }
+      ws.send(JSON.stringify({ setup: setupPayload }));
     };
 
     ws.onmessage = async (event) => {
@@ -176,6 +178,20 @@ window.JarvisLive = (() => {
           sendText("Haan Boss, main sun raha hoon, boliye! Sirf yahi ek chhoti line bolo.");
           return;
         }
+
+        // Execute Live Voice Function Calls (Torch, Bhajan, Volume, Reminders, Leads)
+        if (msg.toolCall?.functionCalls && window.JarvisLiveTools?.execute) {
+          const functionResponses = [];
+          for (const fc of msg.toolCall.functionCalls) {
+            log(`Action: ${fc.name}...`);
+            const result = await window.JarvisLiveTools.execute(fc.name, fc.args || {});
+            functionResponses.push({ id: fc.id, name: fc.name, response: result });
+          }
+          ws.send(JSON.stringify({ toolResponse: { functionResponses } }));
+          log("Action done!");
+          return;
+        }
+
         const sc = msg.serverContent;
         if (!sc) return;
         if (sc.interrupted) {
@@ -224,7 +240,6 @@ window.JarvisLive = (() => {
     modelIdx = 0;
     txCount = 0;
 
-    // Unlock BOTH AudioContexts + Mic immediately inside user click gesture
     const AC = window.AudioContext || window.webkitAudioContext;
     micCtx = new AC();
     playCtx = new AC({ sampleRate: 24000 });
