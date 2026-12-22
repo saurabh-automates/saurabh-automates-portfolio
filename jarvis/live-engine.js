@@ -1,5 +1,5 @@
-// SAURABH JARVIS — Modular Gemini Live Voice & Vision Engine (v6.3 Agent Tools)
-// Includes: 48kHz->16kHz resampler + Persistent GC-safe audio graph + High VAD + Live Function Calling
+// SAURABH JARVIS — Modular Gemini Live Voice & Vision Engine (v6.4 Memory + Auto-Reconnect)
+// Fixes: Permanent Memory/Reminder auto-load + Silent 1006 Auto-Reconnect + High VAD + Live Tools
 
 window.JarvisLive = (() => {
   const LIVE_MODELS = ["gemini-live-1", "gemini-4-live", "gemini-3.8-live"];
@@ -8,6 +8,7 @@ window.JarvisLive = (() => {
   let micSource = null, processor = null, silentGain = null;
   let videoStream = null, videoTimer = null, nextPlayTime = 0, activeSources = [];
   let txCount = 0, peakVol = 0, lastLogTs = 0, hwRate = 16000;
+  let reconnectTries = 0, activeApiKey = "";
   let callbacks = {};
 
   function log(msg) {
@@ -16,6 +17,16 @@ window.JarvisLive = (() => {
   }
   function setStatus(state, text) {
     if (callbacks.onStatus) callbacks.onStatus(state, text);
+  }
+
+  function buildMemoryBlock() {
+    try {
+      const mem = JSON.parse(localStorage.getItem("jarvis_local_memory") || "[]")
+        .slice(0, 15).map(m => "- " + m.fact).join("\n");
+      const rem = JSON.parse(localStorage.getItem("jarvis_local_reminders") || "[]")
+        .slice(0, 10).map(r => "- " + r.text).join("\n");
+      return (mem ? `\nSaved Memories:\n${mem}` : "") + (rem ? `\nSaved Reminders:\n${rem}` : "");
+    } catch (_) { return ""; }
   }
 
   function downsampleTo16k(input, inRate) {
@@ -128,17 +139,18 @@ window.JarvisLive = (() => {
     }
   }
 
-  function connectSocket(apiKey) {
+  function connectSocket(apiKey, isReconnect = false) {
     const model = LIVE_MODELS[modelIdx];
     setupDone = false;
-    setStatus("connecting", `Connecting ${model}...`);
-    log(`WS opening: ${model}`);
+    setStatus("connecting", isReconnect ? `Reconnecting ${model}...` : `Connecting ${model}...`);
+    log(isReconnect ? `Auto-reconnecting: ${model}` : `WS opening: ${model}`);
 
     const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
     ws = new WebSocket(url);
 
     ws.onopen = () => {
       log("WS open, sending setup...");
+      const memBlock = buildMemoryBlock();
       const setupPayload = {
         model: `models/${model}`,
         generationConfig: {
@@ -155,7 +167,7 @@ window.JarvisLive = (() => {
         outputAudioTranscription: {},
         systemInstruction: {
           parts: [{
-            text: "Tum SAURABH JARVIS ho — Saurabh Choudhary (Sarban Agro Vision, Sangaria, Rajasthan) ke smart personal & business AI assistant. Hamesha short, crisp, natural Hinglish/Hindi mein jawab do. Saurabh ko Boss ya Bhai bulao. Jab user torch, bhajan/YouTube, volume, reminder ya leads bole, toh turant apna tool call karo."
+            text: "Tum SAURABH JARVIS ho — Saurabh Choudhary (Sarban Agro Vision, Sangaria, Rajasthan) ke smart personal & business AI assistant. Hamesha short, crisp, natural Hinglish/Hindi mein jawab do. Saurabh ko Boss ya Bhai bulao. Jab user torch, bhajan/YouTube, volume, whatsapp, call, memory, reminder ya leads bole, toh turant apna tool call karo." + memBlock
           }]
         }
       };
@@ -172,14 +184,16 @@ window.JarvisLive = (() => {
 
         if (msg.setupComplete) {
           setupDone = true;
+          reconnectTries = 0;
           setStatus("live", model);
           log(`LIVE (${model}) — Boliye Boss!`);
           if (micCtx && micCtx.state === "suspended") micCtx.resume();
-          sendText("Haan Boss, main sun raha hoon, boliye! Sirf yahi ek chhoti line bolo.");
+          if (!isReconnect) {
+            sendText("Haan Boss, main sun raha hoon, boliye! Sirf yahi ek chhoti line bolo.");
+          }
           return;
         }
 
-        // Execute Live Voice Function Calls (Torch, Bhajan, Volume, Reminders, Leads)
         if (msg.toolCall?.functionCalls && window.JarvisLiveTools?.execute) {
           const functionResponses = [];
           for (const fc of msg.toolCall.functionCalls) {
@@ -194,16 +208,9 @@ window.JarvisLive = (() => {
 
         const sc = msg.serverContent;
         if (!sc) return;
-        if (sc.interrupted) {
-          stopPlayback();
-          log("Barge-in detected");
-        }
-        if (sc.inputTranscription?.text && callbacks.onUserText) {
-          callbacks.onUserText(sc.inputTranscription.text);
-        }
-        if (sc.outputTranscription?.text && callbacks.onAiText) {
-          callbacks.onAiText(sc.outputTranscription.text);
-        }
+        if (sc.interrupted) { stopPlayback(); log("Barge-in detected"); }
+        if (sc.inputTranscription?.text && callbacks.onUserText) callbacks.onUserText(sc.inputTranscription.text);
+        if (sc.outputTranscription?.text && callbacks.onAiText) callbacks.onAiText(sc.outputTranscription.text);
         if (sc.modelTurn?.parts) {
           for (const part of sc.modelTurn.parts) {
             if (part.inlineData?.data && part.inlineData.mimeType?.startsWith("audio/pcm")) {
@@ -222,13 +229,20 @@ window.JarvisLive = (() => {
 
     ws.onclose = (ev) => {
       log(`WS closed (${ev.code}) ${ev.reason || ""}`);
-      if (isLive && !setupDone && modelIdx < LIVE_MODELS.length - 1) {
+      if (!isLive) return;
+      if (!setupDone && modelIdx < LIVE_MODELS.length - 1) {
         modelIdx++;
         log("Fallback -> " + LIVE_MODELS[modelIdx]);
-        connectSocket(apiKey);
-      } else if (isLive) {
-        setStatus("error", `Closed (${ev.code}): ${ev.reason || "Check API key"}`);
+        connectSocket(activeApiKey, false);
+        return;
       }
+      if (reconnectTries < 3) {
+        reconnectTries++;
+        log(`Network blink — reconnecting (${reconnectTries}/3)...`);
+        setTimeout(() => { if (isLive) connectSocket(activeApiKey, true); }, 1000);
+        return;
+      }
+      setStatus("error", `Closed (${ev.code}): ${ev.reason || "Network drop, tap Close & Live again"}`);
     };
   }
 
@@ -236,8 +250,10 @@ window.JarvisLive = (() => {
     if (!apiKey) return alert("Pehle Settings mein Gemini API Key save karo!");
     stop();
     callbacks = cbs;
+    activeApiKey = apiKey;
     isLive = true;
     modelIdx = 0;
+    reconnectTries = 0;
     txCount = 0;
 
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -248,7 +264,7 @@ window.JarvisLive = (() => {
     nextPlayTime = playCtx.currentTime;
 
     await initMicImmediately();
-    if (isLive) connectSocket(apiKey);
+    if (isLive) connectSocket(activeApiKey, false);
   }
 
   function sendText(text) {
