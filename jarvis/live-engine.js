@@ -1,13 +1,15 @@
 /* =====================================================================
- * SAURABH JARVIS — Modular Live Voice & Vision Engine (v6.5)
+ * SAURABH JARVIS — Modular Live Voice & Vision Engine (v6.6)
+ * 100% matched to jarvis.html signature:
+ *   JarvisLive.start(apiKey, { onStatus, onLog, onMicLevel, onUserText, onAiText })
  * Features:
- *  - Real-time Bidirectional Audio (48kHz -> 16kHz PCM in, 24kHz out)
  *  - Model Auto-Fallback: gemini-live-1 -> gemini-4-live -> gemini-3.8-live
  *  - Silent 1006 Auto-Reconnect (up to 3x) with exponential backoff
- *  - Permanent Local Memory & Reminders injection into systemInstruction
- *  - Native Android ScreenShare frame pipe: JarvisLive.sendFrame(b64)
+ *  - 48kHz -> 16kHz PCM mic + live Mic Level meter + 24kHz gapless playback
+ *  - Permanent Local Memory & Reminders auto-loaded into systemInstruction
+ *  - Native Android ScreenShare pipe: JarvisLive.sendFrame(b64)
  *  - Front <-> Back Camera Flip: JarvisLive.flipCamera(videoEl)
- *  - High VAD Sensitivity + Barge-in Interrupt + Function Calling Hook
+ *  - Function Calling Hook (JarvisLiveTools) + Barge-in Interrupt
  * ===================================================================== */
 
 (function () {
@@ -45,39 +47,46 @@
   let nativeScreenActive = false;
 
   // Session state
+  let activeApiKey = "";
   let running = false;
   let manualStop = false;
   let modelIdx = 0;
   let reconnectCount = 0;
   const MAX_RECONNECTS = 3;
 
-  // Optional UI hooks
-  let uiCallbacks = {
-    onStatus: null,
-    onTranscript: null,
-    onVisionChange: null
+  // UI callbacks matching jarvis.html
+  let cbs = {
+    onStatus: null,    // (state, txt) => void
+    onLog: null,       // (msg) => void
+    onMicLevel: null,  // (0..100) => void
+    onUserText: null,  // (text) => void
+    onAiText: null     // (text) => void
   };
 
-  function emitStatus(msg, state) {
+  function setStatus(state, txt) {
     try {
-      if (typeof uiCallbacks.onStatus === "function") uiCallbacks.onStatus(msg, state);
-      window.dispatchEvent(new CustomEvent("jarvis-live-status", { detail: { msg, state } }));
+      if (typeof cbs.onStatus === "function") cbs.onStatus(state, txt);
     } catch (_) {}
   }
 
-  function emitTranscript(role, text) {
-    if (!text) return;
+  function setLog(msg) {
     try {
-      if (typeof uiCallbacks.onTranscript === "function") uiCallbacks.onTranscript(role, text);
-      window.dispatchEvent(new CustomEvent("jarvis-live-transcript", { detail: { role, text } }));
+      if (typeof cbs.onLog === "function") cbs.onLog(msg);
+    } catch (_) {}
+  }
+
+  function setMicLevel(lvl) {
+    try {
+      if (typeof cbs.onMicLevel === "function") cbs.onMicLevel(lvl);
     } catch (_) {}
   }
 
   function getApiKey() {
+    if (activeApiKey) return activeApiKey.trim();
     return (
+      localStorage.getItem("jarvis_api_key") ||
       localStorage.getItem("jarvis_gemini_key") ||
       localStorage.getItem("gemini_api_key") ||
-      window.JARVIS_API_KEY ||
       ""
     ).trim();
   }
@@ -90,7 +99,6 @@
     );
   }
 
-  // Pull permanent memory & reminders so JARVIS remembers preferences after restart
   function buildMemoryBlock() {
     const lines = [];
     try {
@@ -123,7 +131,7 @@
       "You are SAURABH JARVIS, the ultra-fast personal AI assistant of Saurabh Choudhary " +
       "(Sarban Agro Vision, Sangaria, Rajasthan, and Saurabh Automates). " +
       "Speak natural, concise Hinglish/Hindi like a smart trusted brother. " +
-      "Use tools whenever the user asks to control torch, volume, YouTube, WhatsApp, calls, memory, reminders, or leads. " +
+      "Use tools whenever asked for torch, volume, YouTube, WhatsApp, calls, memory, reminders, or leads. " +
       "When camera or screen frames arrive, describe and help with what you see clearly and concisely.";
     return base + buildMemoryBlock();
   }
@@ -135,15 +143,11 @@
     return [];
   }
 
-  // Synchronous click-gesture AudioContext unlock (fixes silent mic on mobile Chrome/WebView)
+  // Synchronous click-gesture AudioContext unlock (fixes silent mic on mobile WebView)
   function ensureAudioContexts() {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx || audioCtx.state === "closed") {
-      audioCtx = new AC();
-    }
-    if (!outCtx || outCtx.state === "closed") {
-      outCtx = new AC({ sampleRate: 24000 });
-    }
+    if (!audioCtx || audioCtx.state === "closed") audioCtx = new AC();
+    if (!outCtx || outCtx.state === "closed") outCtx = new AC({ sampleRate: 24000 });
     if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
     if (outCtx.state === "suspended") outCtx.resume().catch(() => {});
   }
@@ -157,7 +161,6 @@
     return out;
   }
 
-  // Downsample 48kHz (or device sampleRate) -> 16kHz PCM
   function downsampleTo16k(buffer, inputRate) {
     if (inputRate === 16000) return buffer;
     const ratio = inputRate / 16000;
@@ -192,12 +195,11 @@
 
   function stopPlayback() {
     activeSources.forEach((src) => {
-      try {
-        src.stop();
-      } catch (_) {}
+      try { src.stop(); } catch (_) {}
     });
     activeSources = [];
     if (outCtx) nextPlayTime = outCtx.currentTime;
+    if (running) setStatus("live", LIVE_MODELS[modelIdx].replace("models/", ""));
   }
 
   function playPcm24k(base64) {
@@ -226,8 +228,12 @@
     nextPlayTime += audioBuf.duration;
 
     activeSources.push(src);
+    setStatus("speaking", "JARVIS Speaking...");
     src.onended = () => {
       activeSources = activeSources.filter((s) => s !== src);
+      if (!activeSources.length && running) {
+        setStatus("live", LIVE_MODELS[modelIdx].replace("models/", ""));
+      }
     };
   }
 
@@ -248,6 +254,13 @@
     processor.onaudioprocess = (e) => {
       if (!ws || ws.readyState !== WebSocket.OPEN) return;
       const input = e.inputBuffer.getChannelData(0);
+
+      // Live RMS mic level for green bar
+      let sum = 0;
+      for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+      const rms = Math.sqrt(sum / input.length);
+      setMicLevel(Math.min(100, Math.round(rms * 420)));
+
       const down = downsampleTo16k(input, audioCtx.sampleRate);
       const pcm = floatTo16BitPCM(down);
       const b64 = arrayBufferToBase64(pcm.buffer);
@@ -266,6 +279,7 @@
     micSource.connect(processor);
     processor.connect(silentGain);
     silentGain.connect(audioCtx.destination);
+    setLog("Mic Live — Bolo Boss!");
   }
 
   function stopMic() {
@@ -279,9 +293,10 @@
     micSource = null;
     silentGain = null;
     micStream = null;
+    setMicLevel(0);
   }
 
-  // Direct JPEG frame sender — used by BOTH camera canvas AND native Android ScreenShareService
+  // Direct JPEG frame sender — used by Camera Canvas AND Native Android ScreenShareService
   function sendFrame(rawB64) {
     if (!ws || ws.readyState !== WebSocket.OPEN || !rawB64) return false;
     const clean = String(rawB64).replace(/^data:image\/[a-zA-Z]+;base64,/, "").trim();
@@ -317,49 +332,37 @@
       visionCanvas.width = Math.round(vw * scale);
       visionCanvas.height = Math.round(vh * scale);
       ctx.drawImage(videoEl, 0, 0, visionCanvas.width, visionCanvas.height);
-      const dataUrl = visionCanvas.toDataURL("image/jpeg", 0.65);
-      sendFrame(dataUrl);
-    }, 1000); // 1 FPS optimal for Gemini Live Vision
+      sendFrame(visionCanvas.toDataURL("image/jpeg", 0.65));
+    }, 1000);
   }
 
   function stopVision() {
-    if (visionTimer) {
-      clearInterval(visionTimer);
-      visionTimer = null;
-    }
+    if (visionTimer) { clearInterval(visionTimer); visionTimer = null; }
     if (visionStream) {
-      try {
-        visionStream.getTracks().forEach((t) => t.stop());
-      } catch (_) {}
+      try { visionStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
       visionStream = null;
     }
     if (activeVideoEl) {
       try {
         activeVideoEl.srcObject = null;
+        activeVideoEl.style.display = "none";
       } catch (_) {}
     }
     if (nativeScreenActive && hasNativeScreenShare()) {
-      try {
-        window.AndroidJarvis.stopScreenShare();
-      } catch (_) {}
+      try { window.AndroidJarvis.stopScreenShare(); } catch (_) {}
     }
     nativeScreenActive = false;
     visionMode = null;
-    if (typeof uiCallbacks.onVisionChange === "function") uiCallbacks.onVisionChange(null, camFacing);
   }
 
   async function startCamera(videoEl, facing) {
     if (facing) camFacing = facing;
     if (visionStream) {
-      try {
-        visionStream.getTracks().forEach((t) => t.stop());
-      } catch (_) {}
+      try { visionStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
       visionStream = null;
     }
     if (nativeScreenActive && hasNativeScreenShare()) {
-      try {
-        window.AndroidJarvis.stopScreenShare();
-      } catch (_) {}
+      try { window.AndroidJarvis.stopScreenShare(); } catch (_) {}
       nativeScreenActive = false;
     }
 
@@ -370,79 +373,74 @@
     activeVideoEl = videoEl || activeVideoEl;
     if (activeVideoEl) {
       activeVideoEl.srcObject = visionStream;
-      await activeVideoEl.play().catch(() => {});
-      // Mirror preview only for front camera
+      activeVideoEl.style.display = "block";
       activeVideoEl.style.transform = camFacing === "user" ? "scaleX(-1)" : "none";
+      await activeVideoEl.play().catch(() => {});
       startFrameLoop(activeVideoEl);
     }
     visionMode = "cam";
-    emitStatus(camFacing === "user" ? "Front Camera Live" : "Back Camera Live", "live");
-    if (typeof uiCallbacks.onVisionChange === "function") uiCallbacks.onVisionChange("cam", camFacing);
+    setLog(camFacing === "user" ? "Front Camera Live" : "Back Camera Live");
   }
 
   async function toggleVision(mode, videoEl) {
-    if (mode === visionMode) {
+    if (videoEl) activeVideoEl = videoEl;
+
+    if (!mode) {
       stopVision();
-      emitStatus("Vision band kiya", "live");
+      setLog("Vision OFF");
       return null;
     }
-
-    if (videoEl) activeVideoEl = videoEl;
 
     if (mode === "cam") {
       try {
         await startCamera(activeVideoEl, camFacing);
         return "cam";
       } catch (err) {
-        emitStatus("Camera error: " + (err && err.message ? err.message : err), "error");
+        setLog("Camera error: " + (err && err.message ? err.message : err));
         return null;
       }
     }
 
     if (mode === "screen") {
-      // Stop any existing camera stream first
       if (visionStream) {
         visionStream.getTracks().forEach((t) => t.stop());
         visionStream = null;
       }
-      if (visionTimer) {
-        clearInterval(visionTimer);
-        visionTimer = null;
-      }
+      if (visionTimer) { clearInterval(visionTimer); visionTimer = null; }
+      if (activeVideoEl) activeVideoEl.style.display = "none";
 
-      // Inside Android APK -> use Native MediaProjection ScreenShareService
+      // Inside Android APK -> Native MediaProjection ScreenShareService
       if (hasNativeScreenShare()) {
         try {
           nativeScreenActive = true;
           visionMode = "screen";
           window.AndroidJarvis.startScreenShare();
-          emitStatus("Screen Share permission do...", "live");
-          if (typeof uiCallbacks.onVisionChange === "function") uiCallbacks.onVisionChange("screen", camFacing);
+          setLog("Native Screen Share ON — Allow permission");
           return "screen";
         } catch (err) {
           nativeScreenActive = false;
           visionMode = null;
-          emitStatus("Screen Share error: " + (err && err.message ? err.message : err), "error");
+          setLog("Screen Share error: " + (err && err.message ? err.message : err));
           return null;
         }
       }
 
-      // Fallback for PC Chrome -> getDisplayMedia
+      // Fallback on PC Chrome -> getDisplayMedia
       try {
         visionStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
         if (activeVideoEl) {
           activeVideoEl.srcObject = visionStream;
+          activeVideoEl.style.display = "block";
           activeVideoEl.style.transform = "none";
           await activeVideoEl.play().catch(() => {});
           startFrameLoop(activeVideoEl);
         }
         visionStream.getVideoTracks()[0].onended = () => stopVision();
         visionMode = "screen";
-        emitStatus("Screen Share Live", "live");
-        if (typeof uiCallbacks.onVisionChange === "function") uiCallbacks.onVisionChange("screen", camFacing);
+        setLog("Screen Share Live");
         return "screen";
-      } catch (err) {
-        emitStatus("Screen Share cancelled", "error");
+      } catch (_) {
+        setLog("Screen Share cancelled");
         return null;
       }
     }
@@ -450,7 +448,6 @@
     return null;
   }
 
-  // Front <-> Back Camera Flip without dropping live mic / WebSocket
   async function flipCamera(videoEl) {
     camFacing = camFacing === "environment" ? "user" : "environment";
     if (videoEl) activeVideoEl = videoEl;
@@ -458,10 +455,10 @@
       try {
         await startCamera(activeVideoEl, camFacing);
       } catch (err) {
-        emitStatus("Flip error: " + (err && err.message ? err.message : err), "error");
+        setLog("Flip error: " + (err && err.message ? err.message : err));
       }
     } else {
-      emitStatus("Next camera: " + (camFacing === "user" ? "Front" : "Back"), "live");
+      setLog("Camera set: " + (camFacing === "user" ? "Front" : "Back"));
     }
     return camFacing;
   }
@@ -482,11 +479,7 @@
       } catch (e) {
         result = { ok: false, error: String(e && e.message ? e.message : e) };
       }
-      responses.push({
-        id: c.id,
-        name: c.name,
-        response: { result }
-      });
+      responses.push({ id: c.id, name: c.name, response: { result } });
     }
     if (ws && ws.readyState === WebSocket.OPEN && responses.length) {
       ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
@@ -501,9 +494,7 @@
         generationConfig: {
           responseModalities: ["AUDIO"],
           speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: "Aoede" }
-            }
+            voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } }
           }
         },
         systemInstruction: {
@@ -531,15 +522,19 @@
   function connectSocket() {
     const key = getApiKey();
     if (!key) {
-      emitStatus("Settings mein Gemini API key daalo!", "error");
+      setStatus("error", "No API Key");
+      setLog("Settings mein Gemini API key daalo!");
       running = false;
       return;
     }
 
-    emitStatus("JARVIS Live connect ho raha hai...", "connecting");
+    const shortModel = LIVE_MODELS[modelIdx].replace("models/", "");
+    setStatus("", "Connecting...");
+    setLog("Connecting to " + shortModel + "...");
     ws = new WebSocket(`${WS_BASE}?key=${encodeURIComponent(key)}`);
 
     ws.onopen = () => {
+      setLog("Socket open, sending setup...");
       sendSetup();
     };
 
@@ -550,7 +545,8 @@
 
         if (msg.setupComplete) {
           reconnectCount = 0;
-          emitStatus("JARVIS Live ON — Bolo Boss!", "live");
+          setStatus("live", shortModel);
+          if (typeof cbs.onAiText === "function") cbs.onAiText("JARVIS Live ON — Bolo Boss!");
           await startMic();
           return;
         }
@@ -563,46 +559,45 @@
         const sc = msg.serverContent;
         if (!sc) return;
 
-        // Barge-in interrupt
-        if (sc.interrupted) {
-          stopPlayback();
-        }
+        if (sc.interrupted) stopPlayback();
 
         if (sc.inputTranscription && sc.inputTranscription.text) {
-          emitTranscript("user", sc.inputTranscription.text);
+          if (typeof cbs.onUserText === "function") cbs.onUserText(sc.inputTranscription.text);
         }
         if (sc.outputTranscription && sc.outputTranscription.text) {
-          emitTranscript("jarvis", sc.outputTranscription.text);
+          if (typeof cbs.onAiText === "function") cbs.onAiText(sc.outputTranscription.text);
         }
 
         const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
         for (const p of parts) {
           if (p.inlineData && p.inlineData.data && String(p.inlineData.mimeType || "").startsWith("audio/")) {
             playPcm24k(p.inlineData.data);
-          } else if (p.text) {
-            emitTranscript("jarvis", p.text);
+          } else if (p.text && typeof cbs.onAiText === "function") {
+            cbs.onAiText(p.text);
           }
         }
       } catch (_) {}
     };
 
-    ws.onerror = () => {};
+    ws.onerror = () => {
+      setLog("WebSocket error — retrying...");
+    };
 
     ws.onclose = (ev) => {
       ws = null;
       if (manualStop || !running) {
-        emitStatus("Live band", "idle");
+        setStatus("", "Closed");
         return;
       }
 
-      // Silent 1006 / transient drop Auto-Reconnect + Model Fallback
       if (reconnectCount < MAX_RECONNECTS) {
         reconnectCount++;
         if (ev && ev.code !== 1006 && modelIdx < LIVE_MODELS.length - 1) {
           modelIdx++;
         }
         const delay = 800 * Math.pow(2, reconnectCount - 1);
-        emitStatus(`Reconnecting (${reconnectCount}/${MAX_RECONNECTS})...`, "connecting");
+        setStatus("", `Reconnecting (${reconnectCount}/${MAX_RECONNECTS})...`);
+        setLog(`WS closed (${ev ? ev.code : 0}) — Auto-reconnecting...`);
         setTimeout(() => {
           if (running && !manualStop) connectSocket();
         }, delay);
@@ -612,12 +607,20 @@
       running = false;
       stopMic();
       stopVision();
-      emitStatus(`Closed (${ev ? ev.code : 0}) — Tap Live again`, "error");
+      setStatus("error", `Closed (${ev ? ev.code : 0})`);
+      setLog("Connection closed — Tap Close & Live again");
     };
   }
 
-  async function start(callbacks) {
-    if (callbacks) Object.assign(uiCallbacks, callbacks);
+  function start(keyOrCallbacks, maybeCallbacks) {
+    if (typeof keyOrCallbacks === "string") {
+      activeApiKey = keyOrCallbacks.trim();
+      if (maybeCallbacks && typeof maybeCallbacks === "object") Object.assign(cbs, maybeCallbacks);
+    } else if (keyOrCallbacks && typeof keyOrCallbacks === "object") {
+      if (keyOrCallbacks.apiKey) activeApiKey = String(keyOrCallbacks.apiKey).trim();
+      Object.assign(cbs, keyOrCallbacks);
+    }
+
     ensureAudioContexts(); // MUST run synchronously inside click gesture
     manualStop = false;
     running = true;
@@ -633,21 +636,11 @@
     stopMic();
     stopVision();
     if (ws) {
-      try {
-        ws.close();
-      } catch (_) {}
+      try { ws.close(); } catch (_) {}
       ws = null;
     }
-    emitStatus("Live band", "idle");
-  }
-
-  function toggle(callbacks) {
-    if (running) {
-      stop();
-      return false;
-    }
-    start(callbacks);
-    return true;
+    setStatus("", "Closed");
+    setLog("Ready");
   }
 
   function sendText(text) {
@@ -666,7 +659,6 @@
   window.JarvisLive = {
     start,
     stop,
-    toggle,
     isActive: () => running,
     isLive: () => running,
     toggleVision,
@@ -674,7 +666,6 @@
     flipCamera,
     getCameraFacing: () => camFacing,
     sendFrame,
-    sendText,
-    configure: (cbs) => Object.assign(uiCallbacks, cbs || {})
+    sendText
   };
 })();
