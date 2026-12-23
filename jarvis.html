@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAURABH JARVIS — v6.1 Modular</title>
+  <title>SAURABH JARVIS — v6.6 Modular</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #070b14; color: #e2e8f0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
@@ -36,8 +36,8 @@
     .subtitles { text-align: center; max-width: 90%; margin-top: 12px; min-height: 44px; font-size: 15px; color: #f8fafc; }
     #liveLog { font-size: 11px; color: #94a3b8; background: rgba(15,23,42,0.85); padding: 6px 12px; border-radius: 8px; max-width: 95%; text-align: center; }
     #visionPreview { width: 140px; height: 90px; object-fit: cover; border-radius: 10px; border: 1px solid #38bdf8; display: none; position: fixed; top: 68px; right: 16px; }
-    .live-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
-    .ctrl { width: 52px; height: 52px; border-radius: 50%; background: #1e293b; color: #fff; font-size: 20px; }
+    .live-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+    .ctrl { width: 50px; height: 50px; border-radius: 50%; background: #1e293b; color: #fff; font-size: 20px; }
     .ctrl.test { width: auto; padding: 0 16px; border-radius: 99px; background: #0284c7; font-size: 13px; }
     .ctrl.end { background: #ef4444; }
     /* Settings Modal */
@@ -48,7 +48,7 @@
 </head>
 <body>
   <header>
-    <div class="brand">⚡ SAURABH JARVIS <span class="badge">v6.1 Modular</span></div>
+    <div class="brand">⚡ SAURABH JARVIS <span class="badge">v6.6 Modular</span></div>
     <div class="hdr-btns">
       <button class="btn-live" id="openLiveBtn">✦ Live</button>
       <button class="btn-icon" id="openSettingsBtn">⚙️</button>
@@ -56,7 +56,7 @@
   </header>
 
   <main id="chat">
-    <div class="msg ai">Namaste Boss! Modular JARVIS v6.1 ready hai. Upar ✦ Live dabakar real-time baat karo ya neeche message likho.</div>
+    <div class="msg ai">Namaste Boss! Modular JARVIS v6.6 ready hai. Upar ✦ Live dabakar real-time baat karo ya neeche message likho.</div>
   </main>
 
   <form class="input-bar" id="chatForm">
@@ -80,6 +80,7 @@
     <div class="live-controls">
       <button class="ctrl" id="btnScreen" title="Screen Share">🖥️</button>
       <button class="ctrl" id="btnCam" title="Camera">📷</button>
+      <button class="ctrl" id="btnFlipCam" title="Flip Front/Back Camera">🔄</button>
       <button class="ctrl test" id="btnTestVoice">🔊 Test Voice</button>
       <button class="ctrl end" id="closeLiveBtn">✕</button>
     </div>
@@ -100,10 +101,10 @@
 
   <!-- Modular Engines -->
   <script src="/jarvis/chat-engine.js?v=61"></script>
- <script src="/jarvis/live-tools.js?v=64"></script>
-  <script src="/jarvis/live-engine.js?v=65"></script>
+  <script src="/jarvis/live-tools.js?v=64"></script>
+  <script src="/jarvis/live-engine.js?v=66"></script>
   <script src="/jarvis/business-cloud.js?v=62"></script>
-  <script src="/jarvis/quick-actions.js?v=62"></script>
+  <script src="/jarvis/quick-actions.js?v=66"></script>
   <script>
     const $ = id => document.getElementById(id);
     const getKey = () => (localStorage.getItem("jarvis_api_key") || "").trim();
@@ -172,6 +173,7 @@
     $("btnTestVoice").onclick = () => window.JarvisLive.sendText("Boss, main Saurabh JARVIS bol raha hoon. Batao kya help karoon?");
     $("btnScreen").onclick = () => { visionMode = visionMode === "screen" ? null : "screen"; window.JarvisLive.toggleVision(visionMode, $("visionPreview")); };
     $("btnCam").onclick = () => { visionMode = visionMode === "cam" ? null : "cam"; window.JarvisLive.toggleVision(visionMode, $("visionPreview")); };
+    $("btnFlipCam").onclick = () => window.JarvisLive.flipCamera($("visionPreview"));
     $("closeLiveBtn").onclick = closeLive;
     $("closeLiveTop").onclick = closeLive;
   </script>
